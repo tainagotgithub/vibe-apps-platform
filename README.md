@@ -93,6 +93,35 @@ Automatic controls: MCP schema validation, CI policy, merge by risk class and ad
 
 A nice side effect of this design is auditability. Every change is a commit with an author, a date and a diff. To find out who created what and when, you read the history.
 
+### How Config Sync gets the spec to the cluster
+
+Config Sync is the piece that makes “Git is the source of truth” real. It runs inside the cluster and is pointed at a repository by a one-time `RootSync` object: the repo URL, the branch, the directory and a read-only credential.
+
+```yaml
+apiVersion: configsync.gke.io/v1beta1
+kind: RootSync
+metadata:
+  name: root-sync
+  namespace: config-management-system
+spec:
+  sourceFormat: unstructured
+  git:
+    repo: https://github.com/OWNER/gke-apps
+    branch: main
+    dir: apps
+    auth: token
+    secretRef:
+      name: git-creds
+```
+
+After that setup, it polls the repository and applies what it finds. Adding an app is just a new directory in the same repository, so there is no repo per app and no extra setup per deploy.
+
+Because the cluster pulls, Git never needs access to it, and manual changes made with `kubectl` are reverted to match Git. A few things to keep in mind:
+
+- **The credential is a secret.** The read-only token lives in the cluster, so it should have the smallest scope possible.
+- **Permissions are broad by default.** The design uses a `RootSync` with restricted permissions, so a commit that adds a `ClusterRole` or a privileged workload cannot take effect.
+- **It is not instant.** From merge to a running app takes seconds to a few minutes. Invalid manifests show up as sync errors, which is why CI validates them first.
+
 ## Risk classes: who approves what
 
 The most important decision in the project was taking the judgment call away from the reviewer. A CI check looks at the spec diff and assigns a class. The class defines the path.

@@ -19,6 +19,10 @@ with automatic guardrails. See `vibe-apps-gke-guardrails.html` for the design.
 - `gke-apps/` — skeleton of the apps repo: `templates/` (kustomize bases),
   `apps/<name>/` (spec + generated files), `ci/` (drift+policy+risk check),
   `platform/` (admission, gateway), `.github/workflows/`.
+  The cluster is connected to this repo once through a Config Sync `RootSync`
+  (pull-based, read-only credential, restricted permissions). Never use
+  `kubectl apply` for apps: commit to the repo and Config Sync applies it.
+  Setup is in `docs/runbook.md`, section 9.
 - `fixtures/` — local mirror of gke-apps for dev without GitHub/GCP.
 - `infra/` — Terraform for infra that does not live in GitOps (private Cloud Run
   portal + LB/IAP + Armor + monitoring). Deployed via Atlantis

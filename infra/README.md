@@ -42,6 +42,20 @@ Cloud Run only accepts invocation from the IAP service account
 `iap_members` (`roles/iap.httpsResourceAccessor`). The backend service
 logs 100% of requests (`log_config`) for auditing.
 
+## How apps reach the cluster (Config Sync)
+
+This Terraform does not deploy the apps. They reach the GKE cluster through
+GitOps: the MCP commits an app's spec to the `gke-apps` repo, CI validates it,
+and **Config Sync** applies it. Config Sync runs inside the cluster and is
+connected to the repo once, through a `RootSync` object (repo URL, branch,
+directory and a read-only credential). After that, a new app is just a new
+directory in the same repo, and the cluster pulls the changes on its own.
+Manual changes made with `kubectl` are reverted to match Git.
+
+The `RootSync` setup is documented in `docs/runbook.md`, section 9. The only
+piece this Terraform provides for that path is the global IP `vibe-apps-ipv4`
+used by the shared Gateway.
+
 Resources carry the provider's `default_labels` (`app=vibe-apps`,
 `managed-by=terraform`, `env=prod`) + per-resource labels
 (`component`, `tier`) for billing and tracking.

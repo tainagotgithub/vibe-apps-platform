@@ -104,9 +104,58 @@ kubectl create secret generic iap-oauth-secret \
 ## 9. OWNER/gke-apps repository
 
 - Push: `templates/`, `platform/`, `ci/`, `.github/workflows/`, `apps/` (empty)
-- Config Sync: RootSync → repo
+- Config Sync: RootSync → repo (one-time setup, see below)
 - Branch protection: `validate` check required
 - CODEOWNERS: sensitive spec fields → Platform/Security team
+
+### Config Sync: connecting the cluster to the repo
+
+This is done once. After it, every new app is just a new directory under
+`apps/` in the same repo: no repo per app and no per-deploy setup.
+
+1. Create a **read-only** credential for the repo (token, deploy key or a
+   service account with Workload Identity) and store it as a Secret in
+   `config-management-system`:
+
+   ```bash
+   kubectl create secret generic git-creds -n config-management-system \
+     --from-literal=username=<user> --from-literal=token=<read-only-token>
+   ```
+
+2. Create the `RootSync` pointing at the repo, branch and directory:
+
+   ```yaml
+   apiVersion: configsync.gke.io/v1beta1
+   kind: RootSync
+   metadata:
+     name: root-sync
+     namespace: config-management-system
+   spec:
+     sourceFormat: unstructured
+     git:
+       repo: https://github.com/OWNER/gke-apps
+       branch: main
+       dir: apps
+       auth: token
+       secretRef:
+         name: git-creds
+   ```
+
+3. Check the sync status:
+
+   ```bash
+   kubectl get rootsync root-sync -n config-management-system
+   ```
+
+Notes:
+
+- The cluster pulls from Git, so Git needs no access to the cluster. Manual
+  changes with `kubectl` are reverted to match the repo (drift correction).
+- By default a `RootSync` has broad permissions. The design uses restricted
+  permissions so a commit cannot add a `ClusterRole` or a privileged workload.
+- The credential is a secret that lives in the cluster. Keep its scope minimal.
+- Merge to running app takes seconds to a few minutes. Invalid manifests show
+  up as sync errors in the `RootSync` status.
 
 ## 10. Smoke test
 

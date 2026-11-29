@@ -180,6 +180,35 @@ database: shared</code></pre>
 
   <p>A nice side effect of this design is auditability. Every change is a commit with an author, a date and a diff. To find out who created what and when, you read the history.</p>
 
+  <h3>How Config Sync gets the spec to the cluster</h3>
+
+  <p>Config Sync is the piece that makes “Git is the source of truth” real. It runs inside the cluster and is pointed at a repository by a one-time <code>RootSync</code> object: the repo URL, the branch, the directory and a read-only credential.</p>
+
+<pre><code>apiVersion: configsync.gke.io/v1beta1
+kind: RootSync
+metadata:
+  name: root-sync
+  namespace: config-management-system
+spec:
+  sourceFormat: unstructured
+  git:
+    repo: https://github.com/OWNER/gke-apps
+    branch: main
+    dir: apps
+    auth: token
+    secretRef:
+      name: git-creds</code></pre>
+
+  <p>After that setup, it polls the repository and applies what it finds. Adding an app is just a new directory in the same repository, so there is no repo per app and no extra setup per deploy.</p>
+
+  <p>Because the cluster pulls, Git never needs access to it, and manual changes made with <code>kubectl</code> are reverted to match Git. A few things to keep in mind:</p>
+
+  <ul>
+    <li><strong>The credential is a secret.</strong> The read-only token lives in the cluster, so it should have the smallest scope possible.</li>
+    <li><strong>Permissions are broad by default.</strong> The design uses a <code>RootSync</code> with restricted permissions, so a commit that adds a <code>ClusterRole</code> or a privileged workload cannot take effect.</li>
+    <li><strong>It is not instant.</strong> From merge to a running app takes seconds to a few minutes. Invalid manifests show up as sync errors, which is why CI validates them first.</li>
+  </ul>
+
   <h2>Risk classes: who approves what</h2>
 
   <p>The most important decision in the project was taking the judgment call away from the reviewer. A CI check looks at the spec diff and assigns a class. The class defines the path.</p>
