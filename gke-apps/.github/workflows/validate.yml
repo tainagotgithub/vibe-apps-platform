@@ -28,13 +28,13 @@ jobs:
         working-directory: gke-apps/ci
         run: npm ci
 
-      # Camada 2: schema, drift, kustomize build, política, classe de risco.
-      # Falha em qualquer check = check vermelho no PR.
+      # Layer 2: schema, drift, kustomize build, policy, risk class.
+      # Failure in any check = red check on the PR.
       - name: Validate apps
         working-directory: gke-apps/ci
         env:
           PR_BASE: origin/${{ github.base_ref || 'main' }}
         run: npx tsx check.ts
 
-      # Classe "automatico" + check verde => merge queue / auto-merge.
-      # Classe "plataforma" => CODEOWNERS força aprovação de Platform team.
+      # Class "automatico" + green check => merge queue / auto-merge.
+      # Class "plataforma" => CODEOWNERS requires Platform team approval.

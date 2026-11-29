@@ -1,11 +1,11 @@
-# Perímetro: o LB só aceita tráfego vindo da Cloudflare — é lá que mora o WAF
-# e a restrição à VPN. Acesso direto ao IP do LB é descartado.
+# Perimeter: the LB only accepts traffic coming from Cloudflare — that is where the WAF
+# and the VPN restriction live. Direct access to the LB IP is dropped.
 apiVersion: compute.googleapis.com/v1
 kind: SecurityPolicy
 metadata:
   name: vibe-apps-cloudflare-only
 spec:
-  # Regra padrão: nega tudo.
+  # Default rule: deny all.
   rules:
     - action: allow
       priority: 100
@@ -13,7 +13,7 @@ spec:
         versionedExpr: SRC_IPS_V1
         config:
           srcIpRanges:
-            # IPv4 ranges públicos da Cloudflare
+            # Cloudflare public IPv4 ranges
             - 173.245.48.0/20
             - 103.21.244.0/22
             - 103.22.200.0/22
@@ -29,7 +29,7 @@ spec:
             - 104.24.0.0/14
             - 172.64.0.0/13
             - 131.0.72.0/22
-      description: "tráfego só via Cloudflare"
+      description: "traffic only via Cloudflare"
     - action: "deny(403)"
       priority: 2147483647
       match:
@@ -38,7 +38,7 @@ spec:
           srcIpRanges: ["*"]
       description: "default deny"
 ---
-# Anexa a SecurityPolicy ao LB do Gateway.
+# Attaches the SecurityPolicy to the Gateway LB.
 apiVersion: networking.gke.io/v1
 kind: GCPBackendPolicy
 metadata:
@@ -50,4 +50,4 @@ spec:
   targetRef:
     group: ""
     kind: Service
-    name: gkegw-default-backend  # backend default criado pelo Gateway
+    name: gkegw-default-backend  # default backend created by the Gateway

@@ -1,4 +1,4 @@
-# HTTP -> HTTPS: o listener :80 existe só para redirecionar.
+# HTTP -> HTTPS: the :80 listener exists only to redirect.
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:

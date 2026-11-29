@@ -1,5 +1,5 @@
-# Atlantis — plan automático em PR, apply via comentário "atlantis apply".
-# Mesmo padrão dos outros repos IaC (ex.: iac-pagerduty-data-eng).
+# Atlantis — automatic plan on PR, apply via the "atlantis apply" comment.
+# Same pattern as the other IaC repos (e.g. iac-pagerduty-data-eng).
 version: 3
 
 projects:

@@ -6,9 +6,9 @@ terraform {
       version = "~> 6.0"
     }
   }
-  # State remoto no GCS — o bucket existe fora do TF (criado uma vez à mão
-  # ou pelo projeto de bootstrap), com versionamento + uniform bucket access.
-  # Atlantis passa -backend-config ou usa o padrão do repo (ex.: iac-pagerduty-data-eng).
+  # Remote state in GCS — the bucket exists outside TF (created once by hand
+  # or by the bootstrap project), with versioning + uniform bucket access.
+  # Atlantis passes -backend-config or uses the repo default (e.g. iac-pagerduty-data-eng).
   backend "gcs" {
     bucket = "my-gcp-project-tfstate"
     prefix = "vibe-apps/infra"

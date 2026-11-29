@@ -1,4 +1,4 @@
-# SA do portal — privilégio mínimo: lê logs, lê o cluster, lê o secret.
+# Portal SA — least privilege: reads logs, reads the cluster, reads the secret.
 resource "google_service_account" "portal" {
   account_id   = "vibe-apps-portal"
   display_name = "Vibe Apps Portal"
@@ -16,14 +16,14 @@ resource "google_project_iam_member" "portal_gke" {
   member  = "serviceAccount:${google_service_account.portal.email}"
 }
 
-# RBAC no cluster (fora do Terraform): ClusterRole view com bind à SA do
-# portal, escopada nos namespaces app-* — aplicada via platform/ no GitOps.
+# RBAC in the cluster (outside Terraform): ClusterRole view bound to the portal
+# SA, scoped to the app-* namespaces — applied via platform/ in GitOps.
 
 resource "google_cloud_run_v2_service" "portal" {
   name                = "vibe-apps-portal"
   location            = var.region
   deletion_protection = true
-  # Sem acesso direto pela URL run.app — só pelo LB com IAP.
+  # No direct access via the run.app URL — only through the LB with IAP.
   ingress = "INGRESS_TRAFFIC_INTERNAL_LOAD_BALANCER"
 
   labels = {
@@ -58,9 +58,9 @@ resource "google_cloud_run_v2_service" "portal" {
         name  = "PORTAL_ADMINS"
         value = join(",", var.portal_admins)
       }
-      # IAP_AUDIENCE é /projects/<num>/global/backendServices/<id do backend>:
-      # depende do backend service, que depende do service → ciclo no TF.
-      # Pós-apply: gcloud run services update vibe-apps-portal \
+      # IAP_AUDIENCE is /projects/<num>/global/backendServices/<backend id>:
+      # it depends on the backend service, which depends on the service → cycle in TF.
+      # Post-apply: gcloud run services update vibe-apps-portal \
       #   --update-env-vars IAP_AUDIENCE=$(terraform output -raw portal_iap_audience)
       env {
         name  = "IAP_AUDIENCE"
@@ -81,15 +81,15 @@ resource "google_cloud_run_v2_service" "portal" {
 
 data "google_project" "current" {}
 
-# Pull da imagem: garante acesso ao Artifact Registry mesmo se a imagem
-# morar em outro projeto ou repo com permissões restritas.
+# Image pull: ensures Artifact Registry access even if the image
+# lives in another project or a repo with restricted permissions.
 resource "google_project_iam_member" "portal_artifact_registry" {
   project = var.project_id
   role    = "roles/artifactregistry.reader"
   member  = "serviceAccount:${google_service_account.portal.email}"
 }
 
-# --- LB + IAP na frente do Cloud Run ----------------------------------------
+# --- LB + IAP in front of Cloud Run ----------------------------------------
 
 resource "google_compute_region_network_endpoint_group" "portal" {
   name                  = "portal-neg"
@@ -114,7 +114,7 @@ resource "google_compute_backend_service" "portal" {
     group = google_compute_region_network_endpoint_group.portal.id
   }
 
-  # Sem isso não há registro de requests no LB/IAP — auditoria do portal.
+  # Without this there is no request logging on the LB/IAP — portal audit trail.
   log_config {
     enable      = true
     sample_rate = 1.0
@@ -150,7 +150,7 @@ resource "google_compute_global_forwarding_rule" "portal" {
   port_range = "443"
 }
 
-# Redirect HTTP → HTTPS na porta 80 — sem isso a porta fica morta.
+# HTTP → HTTPS redirect on port 80 — without it the port is dead.
 resource "google_compute_url_map" "portal_redirect" {
   name = "portal-redirect"
   default_url_redirect {
@@ -172,7 +172,7 @@ resource "google_compute_global_forwarding_rule" "portal_http" {
   port_range = "80"
 }
 
-# Quem passa pelo IAP: o grupo de engenharia (ou quem var iap_members definir).
+# Who passes through IAP: the engineering group (or whoever var iap_members defines).
 resource "google_iap_web_backend_service_iam_binding" "portal" {
   project             = var.project_id
   web_backend_service = google_compute_backend_service.portal.name
@@ -180,7 +180,7 @@ resource "google_iap_web_backend_service_iam_binding" "portal" {
   members             = var.iap_members
 }
 
-# Cloud Run aceita invocação apenas do IAP/LB.
+# Cloud Run only accepts invocation from IAP/LB.
 resource "google_cloud_run_v2_service_iam_binding" "portal" {
   name     = google_cloud_run_v2_service.portal.name
   location = var.region

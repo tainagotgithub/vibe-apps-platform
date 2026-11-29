@@ -30,53 +30,53 @@ export function checkManifests(renderedYaml: string): Violation[] {
   for (const doc of docs) {
     if (!doc || !doc.kind) continue;
 
-    // --- proibido ---------------------------------------------------------
+    // --- forbidden ---------------------------------------------------------
     if (doc.kind === "Service" && ["NodePort", "LoadBalancer"].includes(doc.spec?.type)) {
-      push("no-external-svc", doc, `Service tipo ${doc.spec.type} — apps só saem pelo Gateway compartilhado`);
+      push("no-external-svc", doc, `Service of type ${doc.spec.type} — apps only get out through the shared Gateway`);
     }
     if (doc.kind === "ClusterRoleBinding" || doc.kind === "ClusterRole") {
-      push("no-cluster-rbac", doc, "RBAC de cluster é proibido — nada escapa do namespace");
+      push("no-cluster-rbac", doc, "Cluster RBAC is forbidden — nothing escapes the namespace");
     }
     if (doc.kind === "Ingress") {
-      push("no-ingress", doc, "Ingress é proibido — use o HTTPRoute no Gateway compartilhado");
+      push("no-ingress", doc, "Ingress is forbidden — use the HTTPRoute on the shared Gateway");
     }
 
     for (const c of containers(doc)) {
       if (c.securityContext?.privileged) push("no-privileged", doc, `container ${c.name} privileged`);
       if (c.securityContext?.allowPrivilegeEscalation !== false) {
-        push("no-priv-escalation", doc, `container ${c.name} sem allowPrivilegeEscalation: false`);
+        push("no-priv-escalation", doc, `container ${c.name} without allowPrivilegeEscalation: false`);
       }
       if (!String(c.image ?? "").startsWith(`${registry()}/`) || !String(c.image).includes("@sha256:")) {
-        push("registry-digest", doc, `imagem ${c.image} — só digest do nosso registry`);
+        push("registry-digest", doc, `image ${c.image} — only digests from our registry`);
       }
     }
 
     const podSpec = doc.spec?.template?.spec;
     if (podSpec) {
       for (const v of podSpec.volumes ?? []) {
-        if (v.hostPath) push("no-hostpath", doc, `volume ${v.name} usa hostPath`);
+        if (v.hostPath) push("no-hostpath", doc, `volume ${v.name} uses hostPath`);
       }
       if (podSpec.hostNetwork || podSpec.hostPID || podSpec.hostIPC) {
-        push("no-host-ns", doc, "hostNetwork/hostPID/hostIPC proibidos");
+        push("no-host-ns", doc, "hostNetwork/hostPID/hostIPC are forbidden");
       }
     }
 
-    // --- obrigatório --------------------------------------------------------
+    // --- required --------------------------------------------------------
     if (doc.kind === "Namespace") {
       const enforce = doc.metadata?.labels?.["pod-security.kubernetes.io/enforce"];
       if (enforce !== "restricted") {
-        push("psa-restricted", doc, `namespace sem PSA restricted (enforce=${enforce ?? "ausente"})`);
+        push("psa-restricted", doc, `namespace without PSA restricted (enforce=${enforce ?? "missing"})`);
       }
     }
     if (doc.kind === "Deployment" && !podSpec?.securityContext?.runAsNonRoot) {
-      push("nonroot", doc, "pod sem runAsNonRoot");
+      push("nonroot", doc, "pod without runAsNonRoot");
     }
   }
 
-  // Toda app precisa de pelo menos uma NetworkPolicy no namespace.
+  // Every app needs at least one NetworkPolicy in its namespace.
   const hasNetPol = docs.some((d) => d?.kind === "NetworkPolicy");
   if (!hasNetPol) {
-    violations.push({ rule: "netpol-required", object: "(app)", message: "nenhuma NetworkPolicy renderizada" });
+    violations.push({ rule: "netpol-required", object: "(app)", message: "no NetworkPolicy rendered" });
   }
 
   return violations;
@@ -90,7 +90,7 @@ export function classifyRisk(
   if (spec.database === "dedicated") return "plataforma";
   if (spec.size && !["small", "medium"].includes(spec.size)) return "plataforma";
   if ((spec.egress ?? []).length > 0) return "plataforma";
-  // Mudança fora dos arquivos conhecidos da app? Humano olha.
+  // Change outside the app's known files? A human reviews it.
   const known = /^apps\/[^/]+\/(spec\.yaml|kustomization\.yaml|namespace\.yaml|catalog-info\.yaml)$/;
   if (changedPaths.some((p) => !known.test(p))) return "plataforma";
   return "automatico";

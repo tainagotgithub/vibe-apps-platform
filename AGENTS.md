@@ -1,32 +1,32 @@
-# Projeto: vibe-apps no GKE
+# Project: vibe-apps on GKE
 
-Plataforma self-service para apps criadas por agentes (Devin) chegarem ao GKE
-com guardrails automáticos. Ver `vibe-apps-gke-guardrails.html` para o desenho.
+Self-service platform for apps created by agents (Devin) to reach GKE
+with automatic guardrails. See `vibe-apps-gke-guardrails.html` for the design.
 
-## Preferências
+## Preferences
 
-- **Sempre as soluções mais completas e seguras** — não o atalho.
-- Tudo em pt-BR no conteúdo voltado a devs; código e comentários em pt-BR ok.
+- **Always the most complete and secure solutions** — not the shortcut.
+- Everything in English for developer-facing content; code and comments in English.
 
 ## Layout
 
-- `portal/` — Next.js, read-only (catálogo + status + logs), atrás de IAP.
-  Dev: `npm run dev` com `CATALOG_DIR=../fixtures` e `DEV_USER`.
-- `mcp/` — servidor MCP (Streamable HTTP) com as tools list_templates/deploy/
+- `portal/` — Next.js, read-only (catalog + status + logs), behind IAP.
+  Dev: `npm run dev` with `CATALOG_DIR=../fixtures` and `DEV_USER`.
+- `mcp/` — MCP server (Streamable HTTP) with the tools list_templates/deploy/
   status/logs/destroy. Dev: `CATALOG_DIR=../fixtures npx tsx src/index.ts`.
-- `render/` — `@vibe-apps/render`: schema da spec + renderApp + políticas de CI.
-  Fonte única — MCP e CI importam daqui.
-- `gke-apps/` — esqueleto do repo de apps: `templates/` (bases kustomize),
-  `apps/<nome>/` (spec + gerados), `ci/` (check de drift+política+risco),
+- `render/` — `@vibe-apps/render`: spec schema + renderApp + CI policies.
+  Single source — MCP and CI import from here.
+- `gke-apps/` — skeleton of the apps repo: `templates/` (kustomize bases),
+  `apps/<name>/` (spec + generated files), `ci/` (drift+policy+risk check),
   `platform/` (admission, gateway), `.github/workflows/`.
-- `fixtures/` — espelho local do gke-apps para dev sem GitHub/GCP.
-- `infra/` — Terraform da infra que não vive no GitOps (portal Cloud Run
-  privado + LB/IAP + Armor + monitoring). Deploy via Atlantis
-  (`atlantis.yaml` na raiz), state no GCS. Ver `infra/README.md`.
+- `fixtures/` — local mirror of gke-apps for dev without GitHub/GCP.
+- `infra/` — Terraform for infra that does not live in GitOps (private Cloud Run
+  portal + LB/IAP + Armor + monitoring). Deployed via Atlantis
+  (`atlantis.yaml` at the root), state in GCS. See `infra/README.md`.
 
-## Verificação
+## Verification
 
-- Portal: `npm run typecheck && npm run build` em `portal/`.
-- MCP: `npm run typecheck` em `mcp/` (rodar `npm run build` em `render/` antes).
-- Catálogo: `kubectl kustomize gke-apps/apps/demo-api`.
+- Portal: `npm run typecheck && npm run build` in `portal/`.
+- MCP: `npm run typecheck` in `mcp/` (run `npm run build` in `render/` first).
+- Catalog: `kubectl kustomize gke-apps/apps/demo-api`.
 - CI: `cd gke-apps/ci && CHECK_APP=demo-api npx tsx check.ts`.

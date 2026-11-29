@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vibe Apps no GKE — Modelo de funcionamento</title>
+<title>Vibe Apps on GKE — How it works</title>
 <style>
   :root {
     --bg: #0f1419; --panel: #171d24; --panel2: #1e262f; --line: #2b3540;
@@ -84,7 +84,7 @@
   .next li::before { content: counter(n); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 8px; background: rgba(79,156,249,.15); color: var(--accent); font-weight: 700; display: flex; align-items: center; justify-content: center; }
   .next li b { display: block; margin-bottom: 3px; color: var(--text); }
 
-  /* comparação */
+  /* comparison */
   .vs { display: grid; grid-template-columns: 220px 1fr 1fr; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; font-size: 13.5px; }
   .vs > div { padding: 13px 16px; border-bottom: 1px solid var(--line); }
   .vs .h { background: var(--panel2); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
@@ -105,329 +105,329 @@
 <div class="wrap">
 
 <header>
-  <div class="eyebrow">Plataforma · Self-service para apps vibe-codadas</div>
-  <h1>Modelo de funcionamento</h1>
-  <p class="sub">Como apps criadas por agentes (Devin) chegam ao GKE com autonomia para quem pede e com guardrails que não dependem de um humano aprovar cada mudança.</p>
+  <div class="eyebrow">Platform · Self-service for vibe-coded apps</div>
+  <h1>How it works</h1>
+  <p class="sub">How apps built by agents (Devin) reach GKE, with autonomy for the requester and guardrails that don't depend on a human approving every change.</p>
 </header>
 
-<div class="part">Parte 1 · Nosso plano</div>
+<div class="part">Part 1 · Our plan</div>
 
 <section>
-  <h2>Princípios</h2>
-  <p class="lead">O que orienta todas as decisões abaixo.</p>
+  <h2>Principles</h2>
+  <p class="lead">What guides every decision below.</p>
   <div class="principles">
-    <div class="pr"><div class="k">01</div><b>A política decide</b><p>Regras automáticas aprovam ou rejeitam. O humano só entra nas exceções.</p></div>
-    <div class="pr"><div class="k">02</div><b>O agente preenche, não escreve</b><p>O Devin manda uma spec com campos fechados. Os manifests vêm de templates versionados.</p></div>
-    <div class="pr"><div class="k">03</div><b>Seguro por padrão</b><p>Isolamento, autenticação e limites já vêm na base. A app não precisa lembrar de nada.</p></div>
-    <div class="pr"><div class="k">04</div><b>Toda app tem dono humano</b><p>Quem pede é o owner e responde pela app. Nenhum bot é dono de app.</p></div>
+    <div class="pr"><div class="k">01</div><b>Policy decides</b><p>Automated rules approve or reject. Humans only step in for exceptions.</p></div>
+    <div class="pr"><div class="k">02</div><b>The agent fills in, not writes</b><p>Devin sends a spec with closed fields. Manifests come from versioned templates.</p></div>
+    <div class="pr"><div class="k">03</div><b>Secure by default</b><p>Isolation, authentication and limits come built into the base. The app doesn't need to remember anything.</p></div>
+    <div class="pr"><div class="k">04</div><b>Every app has a human owner</b><p>The requester is the owner and answers for the app. No bot owns an app.</p></div>
   </div>
 </section>
 
 <section>
-  <h2>Fluxo</h2>
-  <p class="lead">Do pedido no Devin à app rodando. As etapas em verde são controles automáticos.</p>
+  <h2>Flow</h2>
+  <p class="lead">From the request in Devin to the running app. Green steps are automated controls.</p>
   <div class="flow">
     <div class="steps">
-      <div class="step"><b>Devin</b><span>age com o token OAuth do usuário</span></div><div class="arrow">→</div>
-      <div class="step guard"><b>Servidor MCP</b><span>valida a spec contra o schema</span></div><div class="arrow">→</div>
-      <div class="step"><b>Catálogo</b><span>base Kustomize versionada</span></div><div class="arrow">→</div>
-      <div class="step"><b>Commit da spec</b><span>repo <code>gke-apps</code> (auditoria)</span></div><div class="arrow">→</div>
-      <div class="step guard"><b>CI</b><span>render, política e classe de risco</span></div><div class="arrow">→</div>
-      <div class="step guard"><b>Merge</b><span>automático ou aprovação conforme a classe</span></div><div class="arrow">→</div>
-      <div class="step"><b>Config Sync</b><span>reconcilia no cluster</span></div><div class="arrow">→</div>
+      <div class="step"><b>Devin</b><span>acts with the user's OAuth token</span></div><div class="arrow">→</div>
+      <div class="step guard"><b>MCP server</b><span>validates the spec against the schema</span></div><div class="arrow">→</div>
+      <div class="step"><b>Catalog</b><span>versioned Kustomize base</span></div><div class="arrow">→</div>
+      <div class="step"><b>Spec commit</b><span><code>gke-apps</code> repo (audit)</span></div><div class="arrow">→</div>
+      <div class="step guard"><b>CI</b><span>render, policy and risk class</span></div><div class="arrow">→</div>
+      <div class="step guard"><b>Merge</b><span>automatic or approval, by class</span></div><div class="arrow">→</div>
+      <div class="step"><b>Config Sync</b><span>reconciles in the cluster</span></div><div class="arrow">→</div>
       <div class="step guard"><b>Admission</b><span>ValidatingAdmissionPolicy</span></div><div class="arrow">→</div>
-      <div class="step guard"><b>Namespace da app</b><span>quota, NetPol, PSA restricted</span></div>
+      <div class="step guard"><b>App namespace</b><span>quota, NetPol, PSA restricted</span></div>
     </div>
     <div class="flow-legend">
-      <span><i class="sw g"></i>controle automático</span>
-      <span><i class="sw"></i>etapa de execução</span>
+      <span><i class="sw g"></i>automated control</span>
+      <span><i class="sw"></i>execution step</span>
     </div>
   </div>
 
   <div class="tools">
-    <div class="tool"><code>list_templates</code><p>Lista as bases disponíveis no catálogo e os campos que cada uma aceita.</p></div>
-    <div class="tool"><code>deploy</code><p>Recebe a spec, valida, renderiza e commita. Retorna a classe de risco e o link do commit/PR.</p></div>
-    <div class="tool"><code>status</code><p>Lê o estado do sync e dos recursos da app, só com permissão de leitura.</p></div>
-    <div class="tool"><code>logs</code><p>Consulta os logs da própria app no Cloud Logging, com query montada pelo servidor e escopo no namespace.</p></div>
-    <div class="tool"><code>destroy</code><p>Remove o diretório da app; o Config Sync faz a limpeza no cluster.</p></div>
+    <div class="tool"><code>list_templates</code><p>Lists the bases available in the catalog and the fields each one accepts.</p></div>
+    <div class="tool"><code>deploy</code><p>Takes the spec, validates, renders and commits. Returns the risk class and the commit/PR link.</p></div>
+    <div class="tool"><code>status</code><p>Reads the sync state and the app's resources, with read-only permission.</p></div>
+    <div class="tool"><code>logs</code><p>Queries the app's own logs in Cloud Logging, with a server-built query scoped to the namespace.</p></div>
+    <div class="tool"><code>destroy</code><p>Removes the app directory; Config Sync cleans up in the cluster.</p></div>
   </div>
 </section>
 
 <section>
-  <h2>Classificação por risco</h2>
-  <p class="lead">Um check no CI calcula a classe a partir do diff da spec, e é a classe que define o caminho. Ninguém decide caso a caso o que precisa de revisão.</p>
+  <h2>Risk classification</h2>
+  <p class="lead">A CI check computes the class from the spec diff, and the class defines the path. Nobody decides case by case what needs review.</p>
   <div class="tiers">
     <div class="tier t-auto">
-      <div class="hd"><span class="name">Automático</span><span class="who">ninguém aprova</span></div>
+      <div class="hd"><span class="name">Automatic</span><span class="who">nobody approves</span></div>
       <ul>
-        <li>App nova a partir de template com defaults</li>
-        <li>Nova versão de imagem (digest)</li>
-        <li>Config não sensível</li>
-        <li>Escala dentro da quota padrão</li>
-        <li>Banco compartilhado (DB/usuário na instância da plataforma)</li>
-        <li>Destroy da própria app (ou por Platform team)</li>
+        <li>New app from a template with defaults</li>
+        <li>New image version (digest)</li>
+        <li>Non-sensitive config</li>
+        <li>Scaling within the default quota</li>
+        <li>Shared database (DB/user on the platform instance)</li>
+        <li>Destroy of one's own app (or by Platform team)</li>
       </ul>
-      <div class="path">Checks verdes → merge automático. A trilha fica no Git.</div>
+      <div class="path">Green checks → automatic merge. The trail stays in Git.</div>
     </div>
     <div class="tier t-owner">
-      <div class="hd"><span class="name">Dono da app</span><span class="who">owner aprova</span></div>
+      <div class="hd"><span class="name">App owner</span><span class="who">owner approves</span></div>
       <ul>
-        <li>Dar acesso à app para outra pessoa</li>
-        <li>Trocar o owner</li>
+        <li>Give someone else access to the app</li>
+        <li>Change the owner</li>
       </ul>
-      <div class="path">Aprovação do owner, não da plataforma.</div>
+      <div class="path">Owner approval, not platform approval.</div>
     </div>
     <div class="tier t-plat">
-      <div class="hd"><span class="name">Plataforma</span><span class="who">Platform / Security</span></div>
+      <div class="hd"><span class="name">Platform</span><span class="who">Platform / Security</span></div>
       <ul>
-        <li>Instância Cloud SQL dedicada</li>
-        <li>Quota acima do padrão</li>
-        <li>Egress para rede ou API interna</li>
-        <li>App sem autenticação</li>
-        <li>Qualquer coisa fora do schema</li>
+        <li>Dedicated Cloud SQL instance</li>
+        <li>Quota above the default</li>
+        <li>Egress to an internal network or API</li>
+        <li>App without authentication</li>
+        <li>Anything outside the schema</li>
       </ul>
-      <div class="path">CODEOWNERS só nesses campos ou caminhos.</div>
+      <div class="path">CODEOWNERS only on these fields or paths.</div>
     </div>
     <div class="tier t-deny">
-      <div class="hd"><span class="name">Proibido</span><span class="who">sem exceção via PR</span></div>
+      <div class="hd"><span class="name">Forbidden</span><span class="who">no exceptions via PR</span></div>
       <ul>
-        <li>Bypass de login</li>
-        <li>Imagem fora do registry</li>
+        <li>Login bypass</li>
+        <li>Image outside the registry</li>
         <li>privileged / hostPath</li>
-        <li>Pular o CI</li>
+        <li>Skipping CI</li>
       </ul>
-      <div class="path">A política rejeita. Mudar a regra é PR na política, não na app.</div>
+      <div class="path">Policy rejects it. Changing the rule is a PR on the policy, not on the app.</div>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Guardrails em camadas</h2>
-  <p class="lead">Nenhuma camada depende de alguém olhando. Se uma falhar, a seguinte segura.</p>
+  <h2>Layered guardrails</h2>
+  <p class="lead">No layer depends on someone watching. If one fails, the next one holds.</p>
   <div class="layers">
-    <div class="layer"><div class="num">1</div><div class="t">Schema no MCP<small>antes de qualquer commit</small></div><div class="d">Spec tipada: template e tamanho em enum, denylist de variáveis de ambiente, imagem só por digest do nosso registry. O agente recebe o erro na hora e corrige.</div></div>
-    <div class="layer"><div class="num">2</div><div class="t">Política no CI<small>sobre o manifest renderizado</small></div><div class="d">Kyverno CLI ou conftest roda sobre o <code>kustomize build</code>, e o mesmo job calcula a classe de risco. Merge automático via merge queue quando a classe permite.</div></div>
-    <div class="layer"><div class="num">3</div><div class="t">Admission no cluster<small>ValidatingAdmissionPolicy</small></div><div class="d">Nativa do Kubernetes. Aplica as mesmas regras do CI e vale até para mudanças feitas por fora do MCP.</div></div>
-    <div class="layer"><div class="num">4</div><div class="t">Contenção em runtime<small>limita o estrago</small></div><div class="d">ResourceQuota e LimitRange, NetworkPolicy default-deny, PSA <code>restricted</code>, ComputeClass Spot para apps efêmeras, limite de apps por pessoa.</div></div>
-    <div class="layer"><div class="num">5</div><div class="t">Autenticação na borda<small>não na app</small></div><div class="d">IAP ou oauth2-proxy no Gateway compartilhado. Sem SSO nem client secret por app, e sem como a app "esquecer" de autenticar.</div></div>
-    <div class="layer"><div class="num">6</div><div class="t">Identidade humana<small>accountability</small></div><div class="d">O MCP propaga o token do usuário. O owner da app é a pessoa que pediu.</div></div>
-    <div class="layer"><div class="num">7</div><div class="t">Controle depois do fato<small>em vez de antes</small></div><div class="d">Digest periódico de apps criadas, exceções e custo; alertas de anomalia; <b>kill switch</b> na escrita do MCP e no sync de apps.</div></div>
+    <div class="layer"><div class="num">1</div><div class="t">Schema in the MCP<small>before any commit</small></div><div class="d">Typed spec: template and size as enums, environment variable denylist, image only by digest from our registry. The agent gets the error immediately and fixes it.</div></div>
+    <div class="layer"><div class="num">2</div><div class="t">Policy in CI<small>on the rendered manifest</small></div><div class="d">Kyverno CLI or conftest runs over <code>kustomize build</code>, and the same job computes the risk class. Automatic merge via merge queue when the class allows it.</div></div>
+    <div class="layer"><div class="num">3</div><div class="t">Admission in the cluster<small>ValidatingAdmissionPolicy</small></div><div class="d">Native to Kubernetes. Applies the same rules as CI and holds even for changes made outside the MCP.</div></div>
+    <div class="layer"><div class="num">4</div><div class="t">Runtime containment<small>limits the damage</small></div><div class="d">ResourceQuota and LimitRange, default-deny NetworkPolicy, PSA <code>restricted</code>, Spot ComputeClass for ephemeral apps, per-person app limit.</div></div>
+    <div class="layer"><div class="num">5</div><div class="t">Authentication at the edge<small>not in the app</small></div><div class="d">IAP or oauth2-proxy on the shared Gateway. No SSO or client secret per app, and no way for an app to "forget" to authenticate.</div></div>
+    <div class="layer"><div class="num">6</div><div class="t">Human identity<small>accountability</small></div><div class="d">The MCP propagates the user's token. The app owner is the person who made the request.</div></div>
+    <div class="layer"><div class="num">7</div><div class="t">After-the-fact control<small>instead of before</small></div><div class="d">Periodic digest of created apps, exceptions and cost; anomaly alerts; <b>kill switch</b> on MCP writes and on app sync.</div></div>
   </div>
 </section>
 
 <section>
-  <h2>Ciclo de vida de uma app</h2>
+  <h2>App lifecycle</h2>
   <div class="lifecycle">
-    <div class="lc"><div class="s">Criar</div><b>Spec + template</b><p>O MCP valida, commita e a app sobe com namespace, quota, rede e auth já configurados.</p></div>
-    <div class="lc"><div class="s">Atualizar</div><b>Novo digest</b><p>O CI da app publica a imagem só se os testes passarem. O deploy é trocar o digest na spec.</p></div>
-    <div class="lc"><div class="s">Operar</div><b>status</b><p>Estado do sync, pods e erros, consultados pelo MCP com permissão de leitura.</p></div>
-    <div class="lc"><div class="s">Expirar</div><b>TTL e owner</b><p>Toda app tem owner e prazo. Apps vencidas são avisadas e depois recolhidas.</p></div>
-    <div class="lc"><div class="s">Remover</div><b>destroy</b><p>Remove o diretório da app; o Config Sync faz a limpeza no cluster.</p></div>
+    <div class="lc"><div class="s">Create</div><b>Spec + template</b><p>The MCP validates, commits, and the app comes up with namespace, quota, network and auth already configured.</p></div>
+    <div class="lc"><div class="s">Update</div><b>New digest</b><p>The app's CI publishes the image only if tests pass. Deploying means swapping the digest in the spec.</p></div>
+    <div class="lc"><div class="s">Operate</div><b>status</b><p>Sync state, pods and errors, queried by the MCP with read-only permission.</p></div>
+    <div class="lc"><div class="s">Expire</div><b>TTL and owner</b><p>Every app has an owner and a deadline. Expired apps are warned and then reclaimed.</p></div>
+    <div class="lc"><div class="s">Remove</div><b>destroy</b><p>Removes the app directory; Config Sync cleans up in the cluster.</p></div>
   </div>
 </section>
 
 <section>
-  <h2>Interface para devs</h2>
-  <p class="lead">O MCP é a interface de <b>ação</b>: deploy, status e destroy acontecem pelo Devin. Falta um lugar para <b>olhar</b> — descobrir apps, ver estado e ler logs sem abrir sessão. Esse lugar é um portal <b>read-only</b>, sem banco próprio: o Git é a fonte e o portal só renderiza.</p>
+  <h2>Interface for devs</h2>
+  <p class="lead">The MCP is the <b>action</b> interface: deploy, status and destroy happen through Devin. What's missing is a place to <b>look</b> — discover apps, see state and read logs without opening a session. That place is a <b>read-only</b> portal with no database of its own: Git is the source and the portal only renders.</p>
   <div class="grid2">
     <div class="card good">
       <h3>Portal (read-only)</h3>
       <ul>
-        <li>Catálogo renderizado das specs do <code>gke-apps</code>: app, owner, template, TTL e classe de risco</li>
-        <li>Um <code>catalog-info.yaml</code> por app, gerado pelo pipeline <b>no padrão Backstage</b> — se um dia adotarmos o Backstage de verdade, o catálogo migra apontando o provider para o repo</li>
-        <li>Status do sync e dos pods, mesmo source da tool <code>status</code></li>
-        <li>Links diretos: commit da spec, PR, URL da app</li>
-        <li>Atrás do mesmo perímetro: Cloudflare + IAP, sem auth própria</li>
-        <li>Nenhuma ação de escrita — o botão é o Devin</li>
+        <li>Rendered catalog of the <code>gke-apps</code> specs: app, owner, template, TTL and risk class</li>
+        <li>One <code>catalog-info.yaml</code> per app, generated by the pipeline <b>in the Backstage format</b> — if we ever adopt Backstage for real, the catalog migrates by pointing the provider at the repo</li>
+        <li>Sync and pod status, same source as the <code>status</code> tool</li>
+        <li>Direct links: spec commit, PR, app URL</li>
+        <li>Behind the same perimeter: Cloudflare + IAP, no auth of its own</li>
+        <li>No write actions — the button is Devin</li>
       </ul>
     </div>
     <div class="card good">
       <h3>Logs</h3>
       <ul>
-        <li>As apps já logam em stdout; o GKE já manda tudo para o <b>Cloud Logging</b></li>
-        <li>O backend monta a query por app (<code>labels.app</code> + namespace); o dev escolhe app e janela, nunca escreve query</li>
-        <li>Acesso restrito a <b>owner e colaboradores da app</b>, lidos da spec — logs podem conter dado sensível</li>
-        <li>Dev não recebe <code>kubectl</code> nem IAM de cluster para ver log</li>
-        <li>A mesma query alimenta a tool <code>logs</code> do MCP, para o Devin debugar em sessão</li>
+        <li>Apps already log to stdout; GKE already ships everything to <b>Cloud Logging</b></li>
+        <li>The backend builds the query per app (<code>labels.app</code> + namespace); devs pick app and time window, never write a query</li>
+        <li>Access restricted to the app's <b>owner and collaborators</b>, read from the spec — logs may contain sensitive data</li>
+        <li>Devs get no <code>kubectl</code> or cluster IAM to view logs</li>
+        <li>The same query powers the MCP <code>logs</code> tool, so Devin can debug in-session</li>
       </ul>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Banco de dados</h2>
-  <p class="lead">A maioria das apps precisa de estado, então banco não pode ser gargalo humano. O caminho padrão é <b>automático</b>: a app ganha um database e um usuário próprios numa <b>instância Cloud SQL compartilhada</b>, operada pela plataforma. Só pedidos fora desse perfil — instância dedicada, dados sensíveis, volume alto — viram exceção da classe <b>Plataforma</b>. Em nenhum caso o banco roda no cluster ou é criado pelo MCP.</p>
+  <h2>Database</h2>
+  <p class="lead">Most apps need state, so the database can't be a human bottleneck. The default path is <b>automatic</b>: the app gets its own database and user on a <b>shared Cloud SQL instance</b>, run by the platform. Only requests outside that profile — dedicated instance, sensitive data, high volume — become exceptions in the <b>Platform</b> class. In no case does the database run in the cluster or get created by the MCP.</p>
   <div class="tiers" style="grid-template-columns:1fr 1fr">
     <div class="tier t-auto">
-      <div class="hd"><span class="name">Compartilhado</span><span class="who">automático</span></div>
+      <div class="hd"><span class="name">Shared</span><span class="who">automatic</span></div>
       <ul>
-        <li><code>database: shared</code> na spec — caminho padrão</li>
-        <li>Database e usuário próprios na instância da plataforma</li>
-        <li>Criado pelo pipeline, sem aprovação humana</li>
-        <li>Isolamento por credencial e database; sem acesso a outros schemas</li>
-        <li>Custódia e backup da instância com a plataforma</li>
+        <li><code>database: shared</code> in the spec — default path</li>
+        <li>Own database and user on the platform instance</li>
+        <li>Created by the pipeline, no human approval</li>
+        <li>Isolation by credential and database; no access to other schemas</li>
+        <li>Instance custody and backup stay with the platform</li>
       </ul>
-      <div class="path">Checks verdes → merge automático, como qualquer campo padrão.</div>
+      <div class="path">Green checks → automatic merge, like any default field.</div>
     </div>
     <div class="tier t-plat">
-      <div class="hd"><span class="name">Dedicado</span><span class="who">exceção — Platform team aprova</span></div>
+      <div class="hd"><span class="name">Dedicated</span><span class="who">exception — Platform team approves</span></div>
       <ul>
-        <li><code>database: dedicated</code> — instância Cloud SQL só da app</li>
-        <li>Para dados sensíveis, volume alto ou requisitos especiais</li>
-        <li>O humano aprova o PR; quem provisiona é a automação</li>
-        <li>Nunca trabalho manual: aprovação ≠ execução</li>
+        <li><code>database: dedicated</code> — Cloud SQL instance for the app alone</li>
+        <li>For sensitive data, high volume or special requirements</li>
+        <li>A human approves the PR; automation does the provisioning</li>
+        <li>Never manual work: approval ≠ execution</li>
       </ul>
-      <div class="path">CODEOWNERS no campo <code>database</code> da spec.</div>
+      <div class="path">CODEOWNERS on the spec's <code>database</code> field.</div>
     </div>
   </div>
   <div class="flow" style="margin-top:16px">
     <div class="steps">
-      <div class="step"><b>Pedido</b><span><code>database: shared|dedicated</code> na spec</span></div><div class="arrow">→</div>
-      <div class="step guard"><b>Classificação</b><span>shared segue direto; dedicated vira exceção</span></div><div class="arrow">→</div>
-      <div class="step"><b>Provisionamento automático</b><span>DB/usuário ou instância, conforme o nível</span></div><div class="arrow">→</div>
-      <div class="step"><b>Secret Manager</b><span>credenciais entram como referência, nunca em texto</span></div><div class="arrow">→</div>
-      <div class="step guard"><b>App</b><span>consome via Cloud SQL Connector / IP privado</span></div>
+      <div class="step"><b>Request</b><span><code>database: shared|dedicated</code> in the spec</span></div><div class="arrow">→</div>
+      <div class="step guard"><b>Classification</b><span>shared goes straight through; dedicated becomes an exception</span></div><div class="arrow">→</div>
+      <div class="step"><b>Automatic provisioning</b><span>DB/user or instance, depending on the tier</span></div><div class="arrow">→</div>
+      <div class="step"><b>Secret Manager</b><span>credentials enter as a reference, never in plain text</span></div><div class="arrow">→</div>
+      <div class="step guard"><b>App</b><span>connects via Cloud SQL Connector / private IP</span></div>
     </div>
   </div>
   <div class="grid2" style="margin-top:16px">
     <div class="card good">
-      <h3>O que a app recebe</h3>
+      <h3>What the app gets</h3>
       <ul>
-        <li>Referência ao secret no Secret Manager — credenciais nunca passam pelo Git, pela spec ou pelo agente</li>
-        <li>Conexão por IP privado ou Cloud SQL Connector, sem endpoint público</li>
-        <li>Workload Identity da app como identidade de acesso, sem senha no manifest</li>
+        <li>A reference to the secret in Secret Manager — credentials never pass through Git, the spec or the agent</li>
+        <li>Connection via private IP or Cloud SQL Connector, no public endpoint</li>
+        <li>The app's Workload Identity as the access identity, no password in the manifest</li>
       </ul>
     </div>
     <div class="card gap">
-      <h3>O que nunca acontece</h3>
+      <h3>What never happens</h3>
       <ul>
-        <li>Banco criado pelo Devin ou por qualquer tool do MCP</li>
-        <li>Criação manual — no máximo uma aprovação humana, a execução é sempre automação</li>
-        <li>Banco rodando como container dentro do cluster</li>
-        <li>Credencial de banco em variável de ambiente, annotation ou commit</li>
-        <li>Destruição de instância pela tool <code>destroy</code> — a app e seu banco saem, a instância fica sob custódia da plataforma</li>
+        <li>A database created by Devin or by any MCP tool</li>
+        <li>Manual creation — at most a human approval, execution is always automation</li>
+        <li>A database running as a container inside the cluster</li>
+        <li>Database credentials in an environment variable, annotation or commit</li>
+        <li>Instance destruction by the <code>destroy</code> tool — the app and its database go, the instance stays in platform custody</li>
       </ul>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Ponto de partida no GKE</h2>
+  <h2>Starting point on GKE</h2>
   <div class="grid2">
     <div class="card good">
-      <h3>Já temos</h3>
+      <h3>Already in place</h3>
       <ul>
-        <li>Cluster Autopilot com autoscaling nativo</li>
-        <li>Config Sync rodando como GitOps</li>
-        <li>Gateway API e Cloud Armor restrito à VPN</li>
-        <li>Suporte a ComputeClass para separar perfis de carga</li>
-        <li>NetworkPolicy aplicada nativamente (Dataplane V2)</li>
-        <li>Domínio <code>apps.example.dev</code> na Cloudflare, com WAF restrito à VPN</li>
-        <li>Referências internas de servidor MCP</li>
+        <li>Autopilot cluster with native autoscaling</li>
+        <li>Config Sync running as GitOps</li>
+        <li>Gateway API and Cloud Armor restricted to the VPN</li>
+        <li>ComputeClass support to separate workload profiles</li>
+        <li>NetworkPolicy applied natively (Dataplane V2)</li>
+        <li><code>apps.example.dev</code> domain on Cloudflare, with WAF restricted to the VPN</li>
+        <li>Internal MCP server references</li>
       </ul>
     </div>
     <div class="card gap">
-      <h3>Falta / corrigir</h3>
+      <h3>Missing / to fix</h3>
       <ul>
-        <li>Remover permissões de IAM e RBAC que valem para o cluster inteiro</li>
-        <li>Service account dedicada e de privilégio mínimo para os nós</li>
-        <li>Padrão de namespace com quota, NetPol e PSA</li>
-        <li>Gateway HTTPS com certificado wildcard e auth na borda</li>
-        <li>Registry de imagens e stack de segredos</li>
-        <li>Catálogo de templates, políticas e o servidor MCP</li>
-        <li>Instância Cloud SQL compartilhada e provisionamento automático de DB/usuário, com credenciais via Secret Manager</li>
-        <li>Portal read-only de catálogo, status e logs, atrás do IAP</li>
+        <li>Remove cluster-wide IAM and RBAC permissions</li>
+        <li>Dedicated, least-privilege service account for the nodes</li>
+        <li>Namespace standard with quota, NetPol and PSA</li>
+        <li>HTTPS Gateway with wildcard certificate and edge auth</li>
+        <li>Image registry and secrets stack</li>
+        <li>Template catalog, policies and the MCP server</li>
+        <li>Shared Cloud SQL instance and automatic DB/user provisioning, with credentials via Secret Manager</li>
+        <li>Read-only portal for catalog, status and logs, behind IAP</li>
       </ul>
     </div>
   </div>
 </section>
 
 <section>
-  <h2>Menor incremento viável</h2>
+  <h2>Minimum viable increment</h2>
   <ol class="next">
-    <li><b>Isolamento</b>Corrigir IAM e RBAC do cluster, trocar a SA dos nós e fixar uma versão estável do Config Sync.</li>
-    <li><b>Repo de apps</b><code>gke-apps</code> com RootSync de permissões restritas, um diretório por app e merge automático por classe.</li>
-    <li><b>Catálogo</b>Bases <code>web-app</code> e <code>worker</code> com namespace, quota, NetPol, PSA e probes.</li>
-    <li><b>Políticas</b>Schema da spec, regras de CI e admission, e o classificador de risco.</li>
-    <li><b>Borda compartilhada</b>Gateway HTTPS com wildcard, auth e um único registro DNS.</li>
-    <li><b>MCP central</b>Hospedado, com as cinco tools, token do usuário e kill switch.</li>
-    <li><b>Portal + logs</b>Read-only sobre o <code>gke-apps</code>: catálogo em <code>catalog-info.yaml</code>, status e logs com acesso por owner.</li>
-    <li><b>v2</b>Segredos via Secret Manager/ESO e Cloud SQL compartilhado no caminho automático, com instância dedicada como exceção.</li>
+    <li><b>Isolation</b>Fix the cluster's IAM and RBAC, swap the nodes' SA and pin a stable Config Sync version.</li>
+    <li><b>Apps repo</b><code>gke-apps</code> with a restricted-permission RootSync, one directory per app and automatic merge by class.</li>
+    <li><b>Catalog</b><code>web-app</code> and <code>worker</code> bases with namespace, quota, NetPol, PSA and probes.</li>
+    <li><b>Policies</b>Spec schema, CI and admission rules, and the risk classifier.</li>
+    <li><b>Shared edge</b>HTTPS Gateway with wildcard, auth and a single DNS record.</li>
+    <li><b>Central MCP</b>Hosted, with the five tools, user token and kill switch.</li>
+    <li><b>Portal + logs</b>Read-only over <code>gke-apps</code>: catalog in <code>catalog-info.yaml</code>, status and logs with owner-based access.</li>
+    <li><b>v2</b>Secrets via Secret Manager/ESO and shared Cloud SQL on the automatic path, with a dedicated instance as the exception.</li>
   </ol>
 </section>
 
-<div class="part">Parte 2 · Nosso modelo vs. The Guide</div>
+<div class="part">Part 2 · Our model vs. The Guide</div>
 
 <section>
-  <h2>Comparação com o fluxo atual do iac-heroku</h2>
-  <p class="lead">O The Guide resolveu o problema de dar velocidade. A diferença está em onde mora a segurança: lá, num guia em prosa e na aprovação de PR; aqui, em regras executadas por máquina.</p>
+  <h2>Comparison with the current iac-heroku flow</h2>
+  <p class="lead">The Guide solved the problem of providing speed. The difference is where security lives: there, in a prose guide and PR approval; here, in machine-executed rules.</p>
   <div class="vs">
-    <div class="h">Dimensão</div><div class="h g">The Guide (Heroku)</div><div class="h n">Nosso modelo (GKE)</div>
+    <div class="h">Dimension</div><div class="h g">The Guide (Heroku)</div><div class="h n">Our model (GKE)</div>
 
-    <div class="dim">O que o agente produz</div>
-    <div class="g">Terraform livre, escrito arquivo a arquivo</div>
-    <div class="n">Uma spec com campos fechados; os manifests saem do template</div>
+    <div class="dim">What the agent produces</div>
+    <div class="g">Free-form Terraform, written file by file</div>
+    <div class="n">A spec with closed fields; manifests come from the template</div>
 
-    <div class="dim">Onde ficam as regras</div>
-    <div class="g">Num guia em prosa que o agente deveria seguir</div>
-    <div class="n">Em schema, política de CI e admission, todos executados automaticamente</div>
+    <div class="dim">Where the rules live</div>
+    <div class="g">In a prose guide the agent is supposed to follow</div>
+    <div class="n">In schema, CI policy and admission, all executed automatically</div>
 
-    <div class="dim">Aprovação</div>
-    <div class="g">Todo PR passa por um humano</div>
-    <div class="n">Merge automático no caminho padrão; humano só nas exceções</div>
+    <div class="dim">Approval</div>
+    <div class="g">Every PR goes through a human</div>
+    <div class="n">Automatic merge on the default path; humans only for exceptions</div>
 
-    <div class="dim">Afrouxar um controle</div>
-    <div class="g">Basta mudar um parâmetro no PR</div>
-    <div class="n">Rejeitado pela política; mudar a regra é decisão da plataforma</div>
+    <div class="dim">Loosening a control</div>
+    <div class="g">Just change a parameter in the PR</div>
+    <div class="n">Rejected by policy; changing the rule is a platform decision</div>
 
     <div class="dim">Deploy</div>
-    <div class="g">Push na main publica direto, com o CI opcional</div>
-    <div class="n">Imagem só existe se o CI passar; o deploy é trocar o digest no Git</div>
+    <div class="g">Push to main publishes directly, with optional CI</div>
+    <div class="n">The image only exists if CI passes; deploying means swapping the digest in Git</div>
 
-    <div class="dim">Autenticação</div>
-    <div class="g">SSO configurado app a app, quando lembrado</div>
-    <div class="n">Na borda, igual para todas as apps</div>
+    <div class="dim">Authentication</div>
+    <div class="g">SSO configured app by app, when remembered</div>
+    <div class="n">At the edge, the same for all apps</div>
 
-    <div class="dim">Segredos</div>
-    <div class="g">Passam pelo Terraform e ficam no state</div>
-    <div class="n">Fora do Git e do IaC, no Secret Manager</div>
+    <div class="dim">Secrets</div>
+    <div class="g">Pass through Terraform and end up in state</div>
+    <div class="n">Outside Git and IaC, in Secret Manager</div>
 
-    <div class="dim">Identidade e dono</div>
-    <div class="g">O bot é manager das apps</div>
-    <div class="n">O dono é a pessoa que pediu; o MCP não tem acesso às apps</div>
+    <div class="dim">Identity and owner</div>
+    <div class="g">The bot is the apps' manager</div>
+    <div class="n">The owner is the person who asked; the MCP has no access to the apps</div>
 
-    <div class="dim">Raio de explosão</div>
-    <div class="g">Um root e um state para todas as apps</div>
-    <div class="n">Um namespace por app, validação antes do merge e no cluster</div>
+    <div class="dim">Blast radius</div>
+    <div class="g">One root and one state for all apps</div>
+    <div class="n">One namespace per app, validation before merge and in the cluster</div>
 
-    <div class="dim">Primeiro deploy</div>
-    <div class="g">Em duas fases, com ajuste manual depois</div>
-    <div class="n">Declarativo desde o início</div>
+    <div class="dim">First deploy</div>
+    <div class="g">In two phases, with manual adjustment afterwards</div>
+    <div class="n">Declarative from the start</div>
 
-    <div class="dim">Fim de vida</div>
-    <div class="g">Faxina manual de tempos em tempos</div>
-    <div class="n">Owner e TTL obrigatórios, tool <code>destroy</code> e recolhimento automático</div>
+    <div class="dim">End of life</div>
+    <div class="g">Manual cleanup from time to time</div>
+    <div class="n">Mandatory owner and TTL, <code>destroy</code> tool and automatic reclamation</div>
 
-    <div class="dim">Servidor MCP</div>
-    <div class="g">CLI local com contornos, usando o login pessoal</div>
-    <div class="n">Serviço central hospedado, com escrita controlada e kill switch</div>
+    <div class="dim">MCP server</div>
+    <div class="g">Local CLI with workarounds, using personal login</div>
+    <div class="n">Hosted central service, with controlled writes and kill switch</div>
   </div>
 
   <div class="card keep">
-    <h3 style="color:var(--green)">O que levamos do The Guide</h3>
+    <h3 style="color:var(--green)">What we take from The Guide</h3>
     <ul>
-      <li>Domínio único <code>*.apps.example.dev</code> atrás da Cloudflare</li>
-      <li>WAF restrito à VPN como perímetro</li>
-      <li>Contrato da app: <code>$PORT</code>, <code>/healthz</code>, SIGTERM, logs em stdout</li>
-      <li>Menor tamanho por padrão e banco só quando necessário</li>
-      <li>Convenções de nome e repo criado a partir de template</li>
-      <li>A experiência de pedir em linguagem natural e receber a app pronta</li>
+      <li>Single domain <code>*.apps.example.dev</code> behind Cloudflare</li>
+      <li>VPN-restricted WAF as the perimeter</li>
+      <li>The app contract: <code>$PORT</code>, <code>/healthz</code>, SIGTERM, logs to stdout</li>
+      <li>Smallest size by default and a database only when needed</li>
+      <li>Naming conventions and a repo created from a template</li>
+      <li>The experience of asking in natural language and getting the app ready</li>
     </ul>
   </div>
 </section>
 
 <footer>
-  Documento de proposta. Baseado em análise read-only do ambiente GKE e do repositório iac-heroku; nenhum recurso foi alterado.
+  Proposal document. Based on a read-only analysis of the GKE environment and the iac-heroku repository; no resources were changed.
 </footer>
 
 </div>

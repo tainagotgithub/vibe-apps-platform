@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 790" width="1200" height="790" role="img" aria-labelledby="t d" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
-  <title id="t">Fluxo e arquitetura do vibe-apps</title>
-  <desc id="d">Três fluxos: acesso ao portal via load balancer, Cloud Armor e IAP até o Cloud Run; deploy das apps via MCP, Git, CI e Config Sync até o GKE; e infraestrutura como código via Atlantis e Terraform.</desc>
+  <title id="t">vibe-apps flow and architecture</title>
+  <desc id="d">Three flows: portal access via load balancer, Cloud Armor and IAP to Cloud Run; app deploys via MCP, Git, CI and Config Sync to GKE; and infrastructure as code via Atlantis and Terraform.</desc>
   <defs>
     <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0 0 L10 5 L0 10 z" fill="#6b7782"/>
@@ -19,16 +19,16 @@
   </defs>
   <rect class="bg" width="1200" height="790"/>
 
-  <!-- Lane 1: acesso ao portal -->
-  <text class="lane" x="20" y="48">Acesso ao portal</text>
+  <!-- Lane 1: portal access -->
+  <text class="lane" x="20" y="48">Portal access</text>
   <g>
-    <rect class="box" x="20"   y="70" width="140" height="64" rx="8"/><text class="ttl" x="90"  y="97">Dev</text><text class="sub" x="90"  y="116">navegador</text>
-    <rect class="box" x="190"  y="70" width="140" height="64" rx="8"/><text class="ttl" x="260" y="97">Cloudflare DNS</text><text class="sub" x="260" y="116">registro A → IP global</text>
+    <rect class="box" x="20"   y="70" width="140" height="64" rx="8"/><text class="ttl" x="90"  y="97">Dev</text><text class="sub" x="90"  y="116">browser</text>
+    <rect class="box" x="190"  y="70" width="140" height="64" rx="8"/><text class="ttl" x="260" y="97">Cloudflare DNS</text><text class="sub" x="260" y="116">A record → global IP</text>
     <rect class="box" x="360"  y="70" width="140" height="64" rx="8"/><text class="ttl" x="430" y="97">HTTPS LB</text><text class="sub" x="430" y="116">cert managed · 80→443</text>
     <rect class="sec" x="530"  y="70" width="140" height="64" rx="8"/><text class="ttl" x="600" y="97">Cloud Armor</text><text class="sub" x="600" y="116">WAF + 100 req/min/IP</text>
-    <rect class="sec" x="700"  y="70" width="140" height="64" rx="8"/><text class="ttl" x="770" y="97">IAP</text><text class="sub" x="770" y="116">login Google</text>
-    <rect class="box" x="870"  y="70" width="140" height="64" rx="8"/><text class="ttl" x="940" y="97">Backend + NEG</text><text class="sub" x="940" y="116">log de 100% dos requests</text>
-    <rect class="box" x="1040" y="70" width="140" height="64" rx="8"/><text class="ttl" x="1110" y="97">Cloud Run</text><text class="sub" x="1110" y="116">portal · privado</text>
+    <rect class="sec" x="700"  y="70" width="140" height="64" rx="8"/><text class="ttl" x="770" y="97">IAP</text><text class="sub" x="770" y="116">Google login</text>
+    <rect class="box" x="870"  y="70" width="140" height="64" rx="8"/><text class="ttl" x="940" y="97">Backend + NEG</text><text class="sub" x="940" y="116">logs 100% of requests</text>
+    <rect class="box" x="1040" y="70" width="140" height="64" rx="8"/><text class="ttl" x="1110" y="97">Cloud Run</text><text class="sub" x="1110" y="116">portal · private</text>
   </g>
   <g class="ln" marker-end="url(#ar)">
     <path d="M160 102 H188" marker-end="url(#ar)"/>
@@ -38,25 +38,25 @@
     <path d="M840 102 H868" marker-end="url(#ar)"/>
     <path d="M1010 102 H1038" marker-end="url(#ar)"/>
   </g>
-  <text class="note" x="650" y="180">SA do portal: logging.viewer · container.viewer · artifactregistry.reader</text>
+  <text class="note" x="650" y="180">Portal SA: logging.viewer · container.viewer · artifactregistry.reader</text>
   <path class="ln" d="M1110 134 V205 M712 205 H1110 M712 205 V228 M849 205 V228 M986 205 V228 M1123 205 V228" fill="none"/>
   <g>
-    <rect class="box" x="650"  y="230" width="125" height="56" rx="8"/><text class="ttl" x="712.5"  y="256">Cloud Logging</text><text class="sub" x="712.5"  y="274">logs por app</text>
-    <rect class="box" x="787"  y="230" width="125" height="56" rx="8"/><text class="ttl" x="849.5"  y="256">GKE</text><text class="sub" x="849.5"  y="274">pods e status</text>
-    <rect class="box" x="924"  y="230" width="125" height="56" rx="8"/><text class="ttl" x="986.5"  y="256">GitHub</text><text class="sub" x="986.5"  y="274">specs do gke-apps</text>
+    <rect class="box" x="650"  y="230" width="125" height="56" rx="8"/><text class="ttl" x="712.5"  y="256">Cloud Logging</text><text class="sub" x="712.5"  y="274">logs per app</text>
+    <rect class="box" x="787"  y="230" width="125" height="56" rx="8"/><text class="ttl" x="849.5"  y="256">GKE</text><text class="sub" x="849.5"  y="274">pods and status</text>
+    <rect class="box" x="924"  y="230" width="125" height="56" rx="8"/><text class="ttl" x="986.5"  y="256">GitHub</text><text class="sub" x="986.5"  y="274">gke-apps specs</text>
     <rect class="box" x="1061" y="230" width="125" height="56" rx="8"/><text class="ttl" x="1123.5" y="256">Secret Manager</text><text class="sub" x="1123.5" y="274">token + OAuth</text>
   </g>
 
   <line class="div" x1="20" y1="316" x2="1180" y2="316"/>
 
-  <!-- Lane 2: deploy das apps -->
-  <text class="lane" x="20" y="348">Deploy das apps (GitOps)</text>
+  <!-- Lane 2: app deploys -->
+  <text class="lane" x="20" y="348">App deploys (GitOps)</text>
   <g>
-    <rect class="box" x="20"   y="370" width="160" height="64" rx="8"/><text class="ttl" x="100"  y="397">Agente</text><text class="sub" x="100"  y="416">token OAuth do usuário</text>
-    <rect class="sec" x="220"  y="370" width="160" height="64" rx="8"/><text class="ttl" x="300"  y="397">Servidor MCP</text><text class="sub" x="300"  y="416">valida o schema da spec</text>
-    <rect class="box" x="420"  y="370" width="160" height="64" rx="8"/><text class="ttl" x="500"  y="397">Repo gke-apps</text><text class="sub" x="500"  y="416">commit da spec</text>
-    <rect class="sec" x="620"  y="370" width="160" height="64" rx="8"/><text class="ttl" x="700"  y="397">CI</text><text class="sub" x="700"  y="416">render + política + risco</text>
-    <rect class="box" x="820"  y="370" width="160" height="64" rx="8"/><text class="ttl" x="900"  y="397">Config Sync</text><text class="sub" x="900"  y="416">pull da branch main</text>
+    <rect class="box" x="20"   y="370" width="160" height="64" rx="8"/><text class="ttl" x="100"  y="397">Agent</text><text class="sub" x="100"  y="416">user OAuth token</text>
+    <rect class="sec" x="220"  y="370" width="160" height="64" rx="8"/><text class="ttl" x="300"  y="397">MCP server</text><text class="sub" x="300"  y="416">validates spec schema</text>
+    <rect class="box" x="420"  y="370" width="160" height="64" rx="8"/><text class="ttl" x="500"  y="397">gke-apps repo</text><text class="sub" x="500"  y="416">spec commit</text>
+    <rect class="sec" x="620"  y="370" width="160" height="64" rx="8"/><text class="ttl" x="700"  y="397">CI</text><text class="sub" x="700"  y="416">render + policy + risk</text>
+    <rect class="box" x="820"  y="370" width="160" height="64" rx="8"/><text class="ttl" x="900"  y="397">Config Sync</text><text class="sub" x="900"  y="416">pulls from main branch</text>
     <rect class="sec" x="1020" y="370" width="160" height="64" rx="8"/><text class="ttl" x="1100" y="397">GKE Autopilot</text><text class="sub" x="1100" y="416">admission policy</text>
   </g>
   <g class="ln">
@@ -70,32 +70,32 @@
     <path d="M905 458 V478" marker-end="url(#ar)"/>
   </g>
   <g>
-    <rect class="box" x="805"  y="480" width="200" height="56" rx="8"/><text class="ttl" x="905"  y="506">Gateway compartilhado</text><text class="sub" x="905"  y="524">IP vibe-apps-ipv4 · *.apps.example.dev</text>
+    <rect class="box" x="805"  y="480" width="200" height="56" rx="8"/><text class="ttl" x="905"  y="506">Shared Gateway</text><text class="sub" x="905"  y="524">IP vibe-apps-ipv4 · *.apps.example.dev</text>
     <rect class="box" x="1020" y="480" width="160" height="56" rx="8"/><text class="ttl" x="1100" y="506">Namespaces app-*</text><text class="sub" x="1100" y="524">quota · NetPol · PSA</text>
   </g>
-  <text class="note" x="20" y="500">Nenhuma etapa usa kubectl apply. O Git é a fonte da verdade e o cluster reconcilia.</text>
-  <text class="note" x="20" y="520">O IP vibe-apps-ipv4 é criado pelo Terraform e usado pelo Gateway do GKE.</text>
+  <text class="note" x="20" y="500">No step uses kubectl apply. Git is the source of truth and the cluster reconciles.</text>
+  <text class="note" x="20" y="520">The vibe-apps-ipv4 IP is created by Terraform and used by the GKE Gateway.</text>
 
   <line class="div" x1="20" y1="566" x2="1180" y2="566"/>
 
-  <!-- Lane 3: infra como código -->
-  <text class="lane" x="20" y="598">Infra como código (este diretório)</text>
+  <!-- Lane 3: infrastructure as code -->
+  <text class="lane" x="20" y="598">Infrastructure as code (this directory)</text>
   <g>
-    <rect class="box" x="20"  y="620" width="200" height="64" rx="8"/><text class="ttl" x="120" y="647">PR em infra/</text><text class="sub" x="120" y="666">fmt · validate · tfsec</text>
-    <rect class="sec" x="280" y="620" width="200" height="64" rx="8"/><text class="ttl" x="380" y="647">Atlantis</text><text class="sub" x="380" y="666">plan → aprovação → apply</text>
+    <rect class="box" x="20"  y="620" width="200" height="64" rx="8"/><text class="ttl" x="120" y="647">PR in infra/</text><text class="sub" x="120" y="666">fmt · validate · tfsec</text>
+    <rect class="sec" x="280" y="620" width="200" height="64" rx="8"/><text class="ttl" x="380" y="647">Atlantis</text><text class="sub" x="380" y="666">plan → approval → apply</text>
     <rect class="box" x="540" y="620" width="200" height="64" rx="8"/><text class="ttl" x="640" y="647">Terraform</text><text class="sub" x="640" y="666">portal · iap · armor · secrets</text>
-    <rect class="box" x="800" y="620" width="200" height="64" rx="8"/><text class="ttl" x="900" y="647">GCS</text><text class="sub" x="900" y="666">state remoto</text>
+    <rect class="box" x="800" y="620" width="200" height="64" rx="8"/><text class="ttl" x="900" y="647">GCS</text><text class="sub" x="900" y="666">remote state</text>
   </g>
   <g class="ln">
     <path d="M220 652 H278" marker-end="url(#ar)"/>
     <path d="M480 652 H538" marker-end="url(#ar)"/>
     <path d="M740 652 H798" marker-end="url(#ar)"/>
   </g>
-  <text class="note" x="20" y="712">Cria: Cloud Run do portal, HTTPS LB, IAP, Cloud Armor, secrets vazios e o IP global do Gateway.</text>
+  <text class="note" x="20" y="712">Creates: portal Cloud Run, HTTPS LB, IAP, Cloud Armor, empty secrets, and the Gateway's global IP.</text>
 
-  <!-- Legenda -->
+  <!-- Legend -->
   <rect class="sec" x="20" y="750" width="16" height="16" rx="3"/>
-  <text class="note" x="44" y="763">Controle de segurança automático</text>
+  <text class="note" x="44" y="763">Automated security control</text>
   <rect class="box" x="270" y="750" width="16" height="16" rx="3"/>
-  <text class="note" x="294" y="763">Componente</text>
+  <text class="note" x="294" y="763">Component</text>
 </svg>

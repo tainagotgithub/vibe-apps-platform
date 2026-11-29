@@ -2,7 +2,7 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: demo-api
-  description: API de exemplo criada pelo Devin
+  description: Example API created by Devin
   annotations:
     vibe-apps/namespace: app-demo-api
     vibe-apps/spec-path: apps/demo-api/spec.yaml

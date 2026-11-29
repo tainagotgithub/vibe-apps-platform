@@ -1,12 +1,12 @@
 name: web-app
-description: Serviço HTTP exposto no gateway compartilhado, com auth na borda
+description: HTTP service exposed on the shared gateway, with auth at the edge
 fields:
   template: web-app (fixo)
-  owner: email @example.com (obrigatório)
-  collaborators: lista de emails (opcional)
-  image: digest do registry, formato <registry>/<img>@sha256:... (obrigatório)
+  owner: email @example.com (required)
+  collaborators: list of emails (optional)
+  image: registry digest, format <registry>/<img>@sha256:... (required)
   size: small | medium (default small)
-  database: shared | dedicated (opcional; dedicated vira exceção)
+  database: shared | dedicated (optional; dedicated becomes an exception)
   ttl: Nd (default 30d)
-  env: chave/valor sem credenciais (opcional)
-contract: expõe $PORT, responde /healthz, encerra com SIGTERM, loga em stdout
+  env: key/value without credentials (optional)
+contract: exposes $PORT, answers /healthz, exits on SIGTERM, logs to stdout

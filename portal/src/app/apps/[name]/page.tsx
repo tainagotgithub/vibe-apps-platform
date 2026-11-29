@@ -44,10 +44,10 @@ export default async function AppPage({
         <div className="card kv">
           <div><b>Owner:</b> {spec.owner}</div>
           {spec.collaborators.length > 0 && (
-            <div><b>Colaboradores:</b> {spec.collaborators.join(", ")}</div>
+            <div><b>Collaborators:</b> {spec.collaborators.join(", ")}</div>
           )}
           {spec.template && <div><b>Template:</b> {spec.template}</div>}
-          {spec.riskClass && <div><b>Classe de risco:</b> {spec.riskClass}</div>}
+          {spec.riskClass && <div><b>Risk class:</b> {spec.riskClass}</div>}
           {spec.ttl && <div><b>TTL:</b> {spec.ttl}</div>}
           <div><b>Namespace:</b> {spec.namespace}</div>
         </div>
@@ -59,7 +59,7 @@ export default async function AppPage({
               {app.specPath}
             </a>
           </div>
-          {spec.database && <div><b>Banco:</b> {spec.database}</div>}
+          {spec.database && <div><b>Database:</b> {spec.database}</div>}
         </div>
       </div>
 
@@ -68,11 +68,11 @@ export default async function AppPage({
         {podsError ? (
           <div style={{ padding: 16, color: "var(--muted)" }}>{podsError}</div>
         ) : pods.length === 0 ? (
-          <div style={{ padding: 16, color: "var(--muted)" }}>Nenhum pod.</div>
+          <div style={{ padding: 16, color: "var(--muted)" }}>No pods.</div>
         ) : (
           <table>
             <thead>
-              <tr><th>Pod</th><th>Fase</th><th>Ready</th><th>Restarts</th></tr>
+              <tr><th>Pod</th><th>Phase</th><th>Ready</th><th>Restarts</th></tr>
             </thead>
             <tbody>
               {pods.map((p) => (

@@ -1,12 +1,12 @@
-# Gateway único para todas as vibe apps. Cada app só registra um HTTPRoute
-# com seu hostname — LB, IP, cert e auth são da plataforma.
+# Single Gateway for all vibe apps. Each app only registers an HTTPRoute
+# with its hostname — LB, IP, cert and auth belong to the platform.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: shared-gateway
   namespace: gateway-system
   annotations:
-    # IP estático reservado no projeto — é pra ele que a Cloudflare aponta.
+    # Static IP reserved in the project — this is what Cloudflare points to.
     networking.gke.io/load-balancer-ip-addresses: vibe-apps-ipv4
 spec:
   gatewayClassName: gke-l7-global-external-managed

@@ -18,20 +18,20 @@ export default async function AdminPage() {
       <header>
         <div>
           <div className="eyebrow"><Link href="/">← apps</Link> · admin</div>
-          <h1>Todas as apps</h1>
+          <h1>All apps</h1>
         </div>
         <span className="who">{user}</span>
       </header>
 
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
         {apps.length === 0 ? (
-          <div style={{ padding: 16, color: "var(--muted)" }}>Nenhuma app no catálogo.</div>
+          <div style={{ padding: 16, color: "var(--muted)" }}>No apps in the catalog.</div>
         ) : (
           <table>
             <thead>
               <tr>
                 <th>App</th><th>Owner</th><th>Template</th>
-                <th>DB</th><th>TTL</th><th>Risco</th><th>Namespace</th>
+                <th>DB</th><th>TTL</th><th>Risk</th><th>Namespace</th>
               </tr>
             </thead>
             <tbody>
@@ -51,8 +51,8 @@ export default async function AdminPage() {
         )}
       </div>
       <p style={{ color: "var(--muted)", fontSize: 12, marginTop: 12 }}>
-        {apps.length} app{apps.length !== 1 ? "s" : ""} no catálogo.
-        Admins são definidos pela env <code>PORTAL_ADMINS</code>.
+        {apps.length} app{apps.length !== 1 ? "s" : ""} in the catalog.
+        Admins are defined by the env var <code>PORTAL_ADMINS</code>.
       </p>
     </>
   );

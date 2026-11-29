@@ -1,5 +1,5 @@
-# Uptime check público do portal + alerta pro Platform team.
-# Passa pelo LB com IAP: um 302 pra tela de login já prova que LB/IAP/Run estão de pé.
+# Public uptime check for the portal + alert for the Platform team.
+# Goes through the LB with IAP: a 302 to the login screen already proves LB/IAP/Run are up.
 
 resource "google_monitoring_uptime_check_config" "portal" {
   display_name = "vibe-apps-portal"
@@ -15,7 +15,7 @@ resource "google_monitoring_uptime_check_config" "portal" {
       status_class = "STATUS_CLASS_2XX"
     }
     accepted_response_status_codes {
-      status_class = "STATUS_CLASS_3XX" # redirect do IAP = saudável
+      status_class = "STATUS_CLASS_3XX" # IAP redirect = healthy
     }
   }
 
@@ -29,7 +29,7 @@ resource "google_monitoring_uptime_check_config" "portal" {
 }
 
 resource "google_monitoring_alert_policy" "portal_down" {
-  display_name = "Portal fora do ar (uptime check)"
+  display_name = "Portal down (uptime check)"
   combiner     = "OR"
 
   user_labels = {
@@ -37,7 +37,7 @@ resource "google_monitoring_alert_policy" "portal_down" {
   }
 
   conditions {
-    display_name = "Uptime check falhando"
+    display_name = "Uptime check failing"
     condition_threshold {
       filter          = "resource.type=\"uptime_url\" AND metric.type=\"monitoring.googleapis.com/uptime_check/check_passed\" AND metric.label.check_id=\"${google_monitoring_uptime_check_config.portal.uptime_check_id}\""
       duration        = "120s"

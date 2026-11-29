@@ -26,7 +26,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: app-image  # substituído por images: no kustomization da app
+          image: app-image  # replaced by images: in the app's kustomization
           ports:
             - name: http
               containerPort: 8080
@@ -35,7 +35,7 @@ spec:
               value: "8080"
           envFrom:
             - configMapRef:
-                name: app-env  # configMapGenerator da app; nameReference resolve o hash
+                name: app-env  # the app's configMapGenerator; nameReference resolves the hash
           readinessProbe:
             httpGet:
               path: /healthz

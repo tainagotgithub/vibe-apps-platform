@@ -7,7 +7,7 @@ spec:
     - name: shared-gateway
       namespace: gateway-system
   hostnames:
-    - app.apps.example.dev  # substituído pelo patch de hostname da app
+    - app.apps.example.dev  # replaced by the app's hostname patch
   rules:
     - backendRefs:
         - name: app

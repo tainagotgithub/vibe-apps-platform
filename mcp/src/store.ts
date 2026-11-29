@@ -39,8 +39,8 @@ export async function writeFile(relPath: string, content: string): Promise<void>
     await fs.writeFile(p, content);
     return;
   }
-  // TODO(prod): o author do commit deve ser o usuário (via OAuth token
-  // propagado), não a identidade do MCP.
+  // TODO(prod): the commit author should be the user (via a propagated
+  // OAuth token), not the MCP's identity.
   const meta = await fetch(`https://api.github.com/repos/${repo}/contents/${relPath}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
   });
@@ -62,8 +62,8 @@ export async function deleteDir(relPath: string): Promise<void> {
     await fs.rm(path.join(catalogDir, relPath), { recursive: true, force: true });
     return;
   }
-  // Contents API deleta arquivo a arquivo — cada DELETE vira um commit
-  // na trilha de auditoria.
+  // The Contents API deletes file by file — each DELETE becomes a commit
+  // in the audit trail.
   const res = await fetch(`https://api.github.com/repos/${repo}/contents/${relPath}`, {
     headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
   });

@@ -1,19 +1,19 @@
-# Runbook — infra vibe-apps
+# Runbook — vibe-apps infra
 
-Passos para subir a infraestrutura da plataforma, na ordem.
+Steps to bring up the platform infrastructure, in order.
 
-## 0. Pré-requisitos
+## 0. Prerequisites
 
 ```bash
 gcloud auth login
 gcloud config set project <PROJECT_ID>
 ```
 
-Permissão necessária: Editor no projeto (ou conjunto mínimo: `compute.admin`,
+Required permission: Editor on the project (or the minimum set: `compute.admin`,
 `run.admin`, `secretmanager.admin`, `iap.admin`, `iam.serviceAccountAdmin`,
 `serviceusage.admin`).
 
-## 1. Ativar APIs
+## 1. Enable APIs
 
 ```bash
 gcloud services enable \
@@ -22,17 +22,17 @@ gcloud services enable \
   artifactregistry.googleapis.com config.googleapis.com
 ```
 
-## 2. SA do Terraform + state
+## 2. Terraform SA + state
 
 ```bash
 gcloud iam service-accounts create tf-vibe-apps
-# roles conforme o conjunto acima
+# roles as per the set above
 gsutil mb gs://<PROJECT_ID>-tfstate
 ```
 
-Configurar `backend "gcs"` em `infra/versions.tf` com o bucket.
+Configure `backend "gcs"` in `infra/versions.tf` with the bucket.
 
-## 3. Imagem do portal
+## 3. Portal image
 
 ```bash
 gcloud artifacts repositories create vibe-apps \
@@ -43,7 +43,7 @@ docker build -t us-central1-docker.pkg.dev/<PROJECT_ID>/vibe-apps/portal:0.1.0 .
 docker push us-central1-docker.pkg.dev/<PROJECT_ID>/vibe-apps/portal:0.1.0
 ```
 
-## 4. Primeiro apply (sem portal_iap_audience)
+## 4. First apply (without portal_iap_audience)
 
 ```bash
 cd infra
@@ -53,21 +53,21 @@ terraform apply \
   -var="portal_admins=[\"dev@example.com\"]"
 ```
 
-Cria: IP `vibe-apps-ipv4`, SA do portal, secrets (vazios), IAP brand/client,
-Cloud Run e o LB+IAP do portal.
+Creates: IP `vibe-apps-ipv4`, portal SA, secrets (empty), IAP brand/client,
+Cloud Run and the portal's LB+IAP.
 
-## 5. Popular os secrets
+## 5. Populate the secrets
 
 ```bash
-echo -n "<github-pat-contents-read-em-OWNER/gke-apps>" \
+echo -n "<github-pat-contents-read-on-OWNER/gke-apps>" \
   | gcloud secrets versions add portal-github-token --data-file=-
 
-# Client secret do IAP: terraform output iap_client_id + console do IAP
+# IAP client secret: terraform output iap_client_id + IAP console
 echo -n "<iap-oauth-client-secret>" \
   | gcloud secrets versions add iap-oauth-secret --data-file=-
 ```
 
-## 6. Segundo apply (com a audience)
+## 6. Second apply (with the audience)
 
 ```bash
 terraform apply \
@@ -76,42 +76,42 @@ terraform apply \
   -var="portal_iap_audience=$(terraform output -raw portal_iap_audience)"
 ```
 
-## 7. DNS na Cloudflare
+## 7. DNS on Cloudflare
 
-- `*.apps.example.dev` → IP de `vibe-apps-ipv4` (mesmo do Gateway)
+- `*.apps.example.dev` → IP of `vibe-apps-ipv4` (same as the Gateway)
 - `portal.apps.example.dev` → `terraform output portal_ip`
-- WAF: regra restrita à VPN (mesmo modelo do fluxo Heroku atual)
+- WAF: rule restricted to the VPN (same model as the current Heroku flow)
 
 ## 8. Cluster — platform via GitOps
 
-Conteúdo de `gke-apps/platform/` vai para o repo (RootSync). Aplicação manual
-equivalente para o primeiro boot:
+Contents of `gke-apps/platform/` go into the repo (RootSync). Equivalent manual
+apply for the first boot:
 
 ```bash
 kubectl apply -k platform/gateway
 kubectl apply -k platform/admission
-kubectl apply -f platform/rbac/portal.yaml   # trocar PROJECT_ID antes
+kubectl apply -f platform/rbac/portal.yaml   # replace PROJECT_ID first
 ```
 
-Replicar `iap-oauth-secret` para cada namespace `app-*` até o ESO (v2):
+Replicate `iap-oauth-secret` into each `app-*` namespace until ESO (v2):
 
 ```bash
 kubectl create secret generic iap-oauth-secret \
   --from-literal=client_id=<id> --from-literal=client_secret=<secret> \
-  -n app-<nome>
+  -n app-<name>
 ```
 
-## 9. Repositório OWNER/gke-apps
+## 9. OWNER/gke-apps repository
 
-- Subir: `templates/`, `platform/`, `ci/`, `.github/workflows/`, `apps/` (vazio)
+- Push: `templates/`, `platform/`, `ci/`, `.github/workflows/`, `apps/` (empty)
 - Config Sync: RootSync → repo
-- Branch protection: check `validate` obrigatório
-- CODEOWNERS: campos sensíveis da spec → Platform/Security team
+- Branch protection: `validate` check required
+- CODEOWNERS: sensitive spec fields → Platform/Security team
 
-## 10. Fumaça
+## 10. Smoke test
 
-1. MCP → `deploy` de app de teste → commit no `gke-apps`
-2. CI `validate` verde → merge (automático na classe padrão)
-3. Config Sync sobe o namespace
-4. `https://<app>.apps.example.dev` responde atrás do IAP
-5. Portal `https://portal.apps.example.dev` mostra a app, pods e logs
+1. MCP → `deploy` of a test app → commit to `gke-apps`
+2. CI `validate` green → merge (automatic for the default class)
+3. Config Sync brings up the namespace
+4. `https://<app>.apps.example.dev` responds behind IAP
+5. Portal `https://portal.apps.example.dev` shows the app, pods and logs

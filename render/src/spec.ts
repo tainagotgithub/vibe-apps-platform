@@ -20,23 +20,23 @@ export const specSchema = z.object({
     .string()
     .refine(
       (v) => v.startsWith(`${registry()}/`) && v.includes("@sha256:"),
-      `imagem precisa ser um digest do nosso registry (${registry()}/...@sha256:...)`
+      `image must be a digest from our registry (${registry()}/...@sha256:...)`
     ),
   size: z.enum(["small", "medium"]).default("small"),
   database: z.enum(["shared", "dedicated"]).optional(),
   ttl: z
     .string()
-    .regex(/^\d+d$/, "ttl no formato '30d'")
+    .regex(/^\d+d$/, "ttl in the format '30d'")
     .default("30d"),
   env: z
     .record(z.string())
     .refine(
       (e) => !Object.keys(e).some((k) => ENV_DENYLIST.test(k)),
-      "variáveis de ambiente com nome de credencial são rejeitadas — use secrets via Secret Manager"
+      "environment variables with credential-like names are rejected — use secrets via Secret Manager"
     )
     .default({}),
   url: z.string().url().optional(),
-  // Egress para rede ou API interna — fora do caminho padrão, vira exceção.
+  // Egress to an internal network or API — outside the default path, treated as an exception.
   egress: z.array(z.string()).default([]),
 });
 

@@ -1,8 +1,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-# Base "web-app": serviço HTTP atrás do gateway compartilhado.
-# Os recursos se chamam "app" — o namespace da aplicação é o isolamento.
+# "web-app" base: HTTP service behind the shared gateway.
+# Resources are named "app" — the application namespace provides the isolation.
 resources:
   - deployment.yaml
   - service.yaml

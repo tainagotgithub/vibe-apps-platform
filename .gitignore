@@ -2,7 +2,7 @@
 infra/.terraform/
 infra/*.tfstate*
 infra/terraform.tfvars
-infra/.terraform.lock.hcl # Atlantis pin via atlantis.yaml; lock local descartável
+infra/.terraform.lock.hcl # Atlantis pin via atlantis.yaml; local lock is disposable
 *.tfplan
 
 # Node (portal/, mcp/, render/)
@@ -11,6 +11,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 
-# Env / segredos locais
+# Local env / secrets
 .env
 .env.*

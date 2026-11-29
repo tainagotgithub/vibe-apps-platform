@@ -3,12 +3,12 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Vibe Apps",
-  description: "Catálogo, status e logs das apps self-service no GKE",
+  description: "Catalog, status and logs for self-service apps on GKE",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="en">
       <body>
         <div className="wrap">{children}</div>
       </body>

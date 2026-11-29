@@ -1,5 +1,5 @@
-# CI leve do infra: fmt + validate + tfsec em todo PR.
-# O plan/apply de verdade acontece no Atlantis (ver atlantis.yaml).
+# Lightweight infra CI: fmt + validate + tfsec on every PR.
+# The real plan/apply happens in Atlantis (see atlantis.yaml).
 name: infra-ci
 
 on:
@@ -22,7 +22,7 @@ jobs:
       - name: fmt
         run: terraform -chdir=infra fmt -check -recursive
 
-      - name: init + validate (sem backend)
+      - name: init + validate (no backend)
         run: |
           terraform -chdir=infra init -backend=false
           terraform -chdir=infra validate

@@ -15,7 +15,7 @@ export default async function Home() {
       <header>
         <div>
           <div className="eyebrow">Vibe Apps · GKE</div>
-          <h1>Seus apps</h1>
+          <h1>Your apps</h1>
         </div>
         <span className="who">
           {admin && <Link href="/admin" style={{ marginRight: 12 }}>admin</Link>}
@@ -23,7 +23,7 @@ export default async function Home() {
         </span>
       </header>
       {apps.length === 0 ? (
-        <div className="card">Nenhuma app onde você é owner ou colaborador.</div>
+        <div className="card">No apps where you are owner or collaborator.</div>
       ) : (
         <div className="apps">
           {apps.map(({ spec }) => (

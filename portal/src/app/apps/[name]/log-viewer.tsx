@@ -41,25 +41,25 @@ export default function LogViewer({ appName }: { appName: string }) {
     <>
       <div className="controls">
         <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-          <option value={15}>últimos 15 min</option>
-          <option value={30}>últimos 30 min</option>
-          <option value={60}>última 1h</option>
-          <option value={360}>últimas 6h</option>
-          <option value={1440}>últimas 24h</option>
+          <option value={15}>last 15 min</option>
+          <option value={30}>last 30 min</option>
+          <option value={60}>last 1h</option>
+          <option value={360}>last 6h</option>
+          <option value={1440}>last 24h</option>
         </select>
-        <button onClick={load}>Atualizar</button>
+        <button onClick={load}>Refresh</button>
         <span style={{ color: "var(--muted)", fontSize: 12 }}>
-          {loading ? "carregando…" : "atualiza a cada 10s"}
+          {loading ? "loading…" : "refreshes every 10s"}
         </span>
       </div>
       <div className="logbox">
         {error && <div className="sev-ERROR">{error}</div>}
         {!error && lines.length === 0 && !loading && (
-          <div style={{ color: "var(--muted)" }}>Sem logs na janela.</div>
+          <div style={{ color: "var(--muted)" }}>No logs in this window.</div>
         )}
         {[...lines].reverse().map((l, i) => (
           <div key={i} className="logline">
-            <span className="ts">{new Date(l.ts).toLocaleTimeString("pt-BR")}</span>
+            <span className="ts">{new Date(l.ts).toLocaleTimeString("en-US")}</span>
             <span className={`sev-${l.severity}`}>{l.pod ? `[${l.pod}]` : ""} {l.message}</span>
           </div>
         ))}

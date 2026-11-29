@@ -9,7 +9,7 @@ import { podStatus, appLogs } from "./gcloud.js";
 
 const namespace = (name: string) => `app-${name}`;
 
-// Platform team pode destruir qualquer app (kill switch humano). Mesma env do portal.
+// Platform team can destroy any app (human kill switch). Same env var as the portal.
 const isAdmin = (email: string) =>
   (process.env.PORTAL_ADMINS ?? "")
     .split(",")
@@ -25,7 +25,7 @@ function buildServer(): McpServer {
 
   server.tool(
     "list_templates",
-    "Lista as bases disponíveis no catálogo e os campos que cada uma aceita.",
+    "Lists the templates available in the catalog and the fields each one accepts.",
     {},
     async () => {
       const names = await listDir("templates");
@@ -38,9 +38,9 @@ function buildServer(): McpServer {
 
   server.tool(
     "deploy",
-    "Valida a spec contra o schema, gera spec.yaml + catalog-info.yaml e commita. Retorna a classe de risco.",
+    "Validates the spec against the schema, generates spec.yaml + catalog-info.yaml and commits. Returns the risk class.",
     {
-      name: z.string().regex(SPEC_NAME, "nome: minúsculas, dígitos e hífens, 3-30 chars"),
+      name: z.string().regex(SPEC_NAME, "name: lowercase letters, digits and hyphens, 3-30 chars"),
       spec: specSchema,
     },
     async ({ name, spec }) => {
@@ -49,7 +49,7 @@ function buildServer(): McpServer {
       if (!isNew) {
         const cur = YAML.parse(existing!);
         if (cur.owner !== spec.owner && !cur.collaborators?.includes(spec.owner)) {
-          return text({ error: "apenas o owner ou colaboradores podem alterar a spec desta app" });
+          return text({ error: "only the owner or collaborators can change this app's spec" });
         }
       }
 
@@ -72,45 +72,45 @@ function buildServer(): McpServer {
 
   server.tool(
     "status",
-    "Estado dos pods da app no namespace — somente leitura.",
+    "Pod status for the app in its namespace — read-only.",
     { name: z.string().regex(SPEC_NAME) },
     async ({ name }) => {
       const spec = await readFile(`apps/${name}/spec.yaml`);
-      if (!spec) return text({ error: `app '${name}' não existe no catálogo` });
+      if (!spec) return text({ error: `app '${name}' does not exist in the catalog` });
       return text({ app: name, namespace: namespace(name), pods: await podStatus(namespace(name)) });
     }
   );
 
   server.tool(
     "logs",
-    "Últimos logs da app via Cloud Logging — query escopada no namespace.",
+    "Recent app logs via Cloud Logging — query scoped to the namespace.",
     {
       name: z.string().regex(SPEC_NAME),
       minutes: z.number().min(1).max(1440).default(30),
     },
     async ({ name, minutes }) => {
       const spec = await readFile(`apps/${name}/spec.yaml`);
-      if (!spec) return text({ error: `app '${name}' não existe no catálogo` });
+      if (!spec) return text({ error: `app '${name}' does not exist in the catalog` });
       return text({ app: name, logs: await appLogs(namespace(name), minutes) });
     }
   );
 
   server.tool(
     "destroy",
-    "Remove o diretório da app do repo; o Config Sync faz a limpeza no cluster. Owner, colaborador ou admin.",
+    "Removes the app directory from the repo; Config Sync cleans up the cluster. Owner, collaborator or admin.",
     {
       name: z.string().regex(SPEC_NAME),
       requested_by: z.string().email(),
     },
     async ({ name, requested_by }) => {
       const spec = await readFile(`apps/${name}/spec.yaml`);
-      if (!spec) return text({ error: `app '${name}' não existe no catálogo` });
+      if (!spec) return text({ error: `app '${name}' does not exist in the catalog` });
       const cur = YAML.parse(spec) as AppSpec;
       if (cur.owner !== requested_by && !(cur.collaborators ?? []).includes(requested_by) && !isAdmin(requested_by)) {
-        return text({ error: "apenas o owner, colaboradores ou um admin podem destruir a app" });
+        return text({ error: "only the owner, collaborators or an admin can destroy the app" });
       }
       await deleteDir(`apps/${name}`);
-      return text({ destroyed: name, note: "Config Sync removerá os recursos do cluster" });
+      return text({ destroyed: name, note: "Config Sync will remove the resources from the cluster" });
     }
   );
 
@@ -118,8 +118,8 @@ function buildServer(): McpServer {
 }
 
 // Stateless Streamable HTTP transport: each POST gets a fresh server+transport.
-// Auth TODO(prod): validar o OAuth do usuário aqui e propagar como author
-// do commit / requested_by, em vez de confiar no campo.
+// Auth TODO(prod): validate the user's OAuth here and propagate it as the commit
+// author / requested_by, instead of trusting the field.
 const app = express();
 app.use(express.json());
 
@@ -145,4 +145,4 @@ app.get("/mcp", (_req, res) => {
 app.get("/healthz", (_req, res) => res.send("ok"));
 
 const port = Number(process.env.PORT ?? 8080);
-app.listen(port, () => console.log(`vibe-apps MCP em http://localhost:${port}/mcp`));
+app.listen(port, () => console.log(`vibe-apps MCP at http://localhost:${port}/mcp`));

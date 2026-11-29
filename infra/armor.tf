@@ -1,10 +1,10 @@
-# Cloud Armor no backend do portal — IAP é autenticação, não WAF.
-# Rate limit global + regras OWASP pré-configuradas do Google.
+# Cloud Armor on the portal backend — IAP is authentication, not a WAF.
+# Global rate limit + Google's preconfigured OWASP rules.
 
 resource "google_compute_security_policy" "portal" {
   name = "portal-armor"
 
-  # Rate limit: 100 req/min por IP — portal interno não precisa de mais.
+  # Rate limit: 100 req/min per IP — an internal portal needs no more.
   rule {
     action   = "throttle"
     priority = 100
@@ -22,10 +22,10 @@ resource "google_compute_security_policy" "portal" {
         interval_sec = 60
       }
     }
-    description = "Rate limit global por IP"
+    description = "Global rate limit per IP"
   }
 
-  # Regras WAF pré-configuradas (OWASP top 10) em nível padrão.
+  # Preconfigured WAF rules (OWASP top 10) at the default level.
   rule {
     action   = "deny(403)"
     priority = 200
