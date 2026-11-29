@@ -1,0 +1,9 @@
+template: web-app
+owner: dev@example.com
+collaborators: []
+image: us-central1-docker.pkg.dev/vibe-apps/registry/demo-api@sha256:aaa111
+size: small
+database: shared
+ttl: 30d
+env:
+  LOG_LEVEL: info

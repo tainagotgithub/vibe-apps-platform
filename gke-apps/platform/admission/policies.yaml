@@ -1,0 +1,99 @@
+# Mesmas regras do CI (render/src/policy.ts), executadas no cluster.
+# Se um manifest passou no CI mas alguém aplica direto, o admission segura.
+---
+# Imagens: só digest do nosso registry.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: vibe-apps-registry
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments", "statefulsets", "daemonsets"]
+  validations:
+    - expression: >-
+        object.spec.template.spec.containers.all(c,
+          c.image.startsWith('us-central1-docker.pkg.dev/vibe-apps/registry/')
+          && c.image.contains('@sha256:'))
+      message: "imagem precisa ser um digest do registry vibe-apps (@sha256:...)"
+---
+# Sem privileged, sem hostPath, sem namespaces do host. Defesa em profundidade
+# atrás do PSA restricted — a regra explícita pega recursos fora do escopo do PSA.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: vibe-apps-pod-hardening
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments", "statefulsets", "daemonsets"]
+  validations:
+    - expression: >-
+        !object.spec.template.spec.containers.exists(c,
+          has(c.securityContext) && has(c.securityContext.privileged)
+          && c.securityContext.privileged == true)
+      message: "container privileged é proibido"
+    - expression: >-
+        !has(object.spec.template.spec.volumes)
+        || !object.spec.template.spec.volumes.exists(v, has(v.hostPath))
+      message: "hostPath é proibido"
+    - expression: >-
+        (!has(object.spec.template.spec.hostNetwork) || object.spec.template.spec.hostNetwork == false)
+        && (!has(object.spec.template.spec.hostPID) || object.spec.template.spec.hostPID == false)
+        && (!has(object.spec.template.spec.hostIPC) || object.spec.template.spec.hostIPC == false)
+      message: "hostNetwork/hostPID/hostIPC são proibidos"
+    - expression: >-
+        !object.spec.template.spec.containers.exists(c,
+          !has(c.securityContext) || !has(c.securityContext.allowPrivilegeEscalation)
+          || c.securityContext.allowPrivilegeEscalation == true)
+      message: "todo container precisa de allowPrivilegeEscalation: false"
+---
+# Rede: apps só saem pelo Gateway compartilhado — sem Ingress, sem Service
+# exposto, e DNS/egress só via NetPol.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: vibe-apps-network
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["services"]
+      - apiGroups: ["networking.k8s.io"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["ingresses"]
+  validations:
+    - expression: >-
+        object.kind != 'Service' || !has(object.spec.type) || object.spec.type == 'ClusterIP'
+      message: "Service NodePort/LoadBalancer proibido — apps só saem pelo Gateway compartilhado"
+    - expression: "object.kind != 'Ingress'"
+      message: "Ingress é proibido — use HTTPRoute no Gateway compartilhado"
+---
+# Identidade: RBAC de cluster proibido no escopo de apps.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: vibe-apps-no-cluster-rbac
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["rbac.authorization.k8s.io"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["clusterroles", "clusterrolebindings"]
+  validations:
+    - expression: "false"
+      message: "ClusterRole/ClusterRoleBinding são proibidos — nada escapa do namespace"

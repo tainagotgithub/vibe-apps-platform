@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: demo-api
+  annotations:
+    vibe-apps/namespace: app-demo-api
+    vibe-apps/spec-path: apps/demo-api/spec.yaml
+spec:
+  type: service
+  lifecycle: experimental
+  owner: dev@example.com

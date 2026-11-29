@@ -1,0 +1,12 @@
+name: web-app
+description: Serviço HTTP exposto no gateway compartilhado, com auth na borda
+fields:
+  template: web-app (fixo)
+  owner: email @example.com (obrigatório)
+  collaborators: lista de emails (opcional)
+  image: digest do registry, formato <registry>/<img>@sha256:... (obrigatório)
+  size: small | medium (default small)
+  database: shared | dedicated (opcional; dedicated vira exceção)
+  ttl: Nd (default 30d)
+  env: chave/valor sem credenciais (opcional)
+contract: expõe $PORT, responde /healthz, encerra com SIGTERM, loga em stdout

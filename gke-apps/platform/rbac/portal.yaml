@@ -1,0 +1,24 @@
+# RBAC da SA do portal no cluster: somente leitura, e só o necessário
+# para a tool status (listar pods). IAM (container.viewer) abre a porta
+# da API do GKE; este binding limita o que ela pode ver dentro do cluster.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: vibe-apps-portal-viewer
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: vibe-apps-portal-viewer
+subjects:
+  # GCP SA autentica no GKE como User com o email da service account.
+  - kind: User
+    name: vibe-apps-portal@PROJECT_ID.iam.gserviceaccount.com  # substituir pelo project_id real
+roleRef:
+  kind: ClusterRole
+  name: vibe-apps-portal-viewer
+  apiGroup: rbac.authorization.k8s.io

@@ -1,0 +1,26 @@
+# Atlantis — plan automático em PR, apply via comentário "atlantis apply".
+# Mesmo padrão dos outros repos IaC (ex.: iac-pagerduty-data-eng).
+version: 3
+
+projects:
+  - name: infra
+    dir: infra
+    workspace: default
+    terraform_version: v1.13.0
+    workflow: infra-prod
+    autoplan:
+      enabled: true
+      when_modified: ["*.tf", "*.tfvars", ".terraform.lock.hcl"]
+    apply_requirements: [approved]
+
+workflows:
+  infra-prod:
+    plan:
+      steps:
+        - init
+        - run: terraform fmt -check -recursive
+        - plan:
+            extra_args: ["-var-file=prod.tfvars", "-out=$PLANFILE"]
+    apply:
+      steps:
+        - run: terraform apply $PLANFILE

@@ -1,0 +1,12 @@
+name: worker
+description: Processo de fundo sem endpoint HTTP — filas, crons, consumers
+fields:
+  template: worker (fixo)
+  owner: email @example.com (obrigatório)
+  collaborators: lista de emails (opcional)
+  image: digest do registry, formato <registry>/<img>@sha256:... (obrigatório)
+  size: small | medium (default small)
+  database: shared | dedicated (opcional; dedicated vira exceção)
+  ttl: Nd (default 30d)
+  env: chave/valor sem credenciais (opcional)
+contract: encerra com SIGTERM, loga em stdout; sem /healthz obrigatório

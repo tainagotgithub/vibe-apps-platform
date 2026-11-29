@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vibe Apps on GKE</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single 680px reading column, Medium-style. Serif body, sans for UI bits, mono for code. */
+:root {
+  --bg: #ffffff;
+  --fg: #242424;
+  --muted: #6b6b6b;
+  --line: #e6e6e6;
+  --soft: #f7f6f3;
+  --accent: #1a6b4f;
+  --warn: #a8530f;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161716; --fg: #e8e6e1; --muted: #9a9a94; --line: #2c2e2c; --soft: #1f2120;
+    --accent: #5fc79e; --warn: #e0a066; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161716; --fg: #e8e6e1; --muted: #9a9a94; --line: #2c2e2c; --soft: #1f2120;
+  --accent: #5fc79e; --warn: #e0a066; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); margin: 0; }
+.wrap {
+  max-width: 680px; margin: 0 auto; box-sizing: border-box;
+  padding-block: 56px 96px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  font-family: var(--serif); font-size: 21px; line-height: 1.62; letter-spacing: -0.003em;
+}
+.kicker { font-family: var(--sans); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 14px; }
+h1 { font-family: var(--serif); font-weight: 700; font-size: 44px; line-height: 1.12; letter-spacing: -0.02em; margin: 0 0 14px; text-wrap: balance; }
+.sub { font-size: 23px; line-height: 1.4; color: var(--muted); margin: 0 0 28px; text-wrap: balance; }
+.meta { font-family: var(--sans); font-size: 14px; color: var(--muted); padding-block: 16px; border-block: 1px solid var(--line); margin-bottom: 40px; }
+h2 { font-weight: 700; font-size: 29px; line-height: 1.25; letter-spacing: -0.012em; margin: 56px 0 14px; text-wrap: balance; }
+h3 { font-family: var(--sans); font-size: 16px; font-weight: 600; margin: 0 0 6px; }
+p { margin: 0 0 24px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+code { font-family: var(--mono); font-size: .8em; background: var(--soft); padding: 2px 6px; border-radius: 4px; }
+pre { font-family: var(--mono); font-size: 14.5px; line-height: 1.6; background: var(--soft); padding: 18px 20px; border-radius: 6px; overflow-x: auto; margin: 0 0 28px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+blockquote { margin: 36px 0; padding: 0 0 0 22px; border-left: 3px solid var(--fg); font-size: 26px; line-height: 1.4; font-style: italic; }
+ul { padding-left: 1.2em; margin: 0 0 24px; }
+li { margin-bottom: 8px; }
+.flow { font-family: var(--sans); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 28px; font-size: 14px; }
+.flow span { border: 1px solid var(--line); background: var(--soft); border-radius: 6px; padding: 7px 11px; }
+.flow span.auto { border-color: var(--accent); color: var(--accent); font-weight: 500; }
+.flow i { font-style: normal; color: var(--muted); }
+.legend { font-family: var(--sans); font-size: 13.5px; color: var(--muted); margin: -12px 0 28px; }
+.tiers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 28px; font-family: var(--sans); }
+.tier { border: 1px solid var(--line); border-radius: 8px; padding: 16px 16px 6px; font-size: 14.5px; line-height: 1.5; min-width: 0; }
+.tier h3 { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.tier h3 small { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.tier ul { padding-left: 1.1em; }
+.tier li { margin-bottom: 4px; }
+.tier.deny h3 { color: var(--warn); }
+.tier.auto h3 { color: var(--accent); }
+.layers { font-family: var(--sans); margin: 0 0 28px; border-top: 1px solid var(--line); }
+.layer { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; line-height: 1.5; }
+.layer b { font-family: var(--mono); font-weight: 500; color: var(--accent); }
+.layer p { margin: 0; }
+.layer strong { font-weight: 600; }
+hr { border: 0; text-align: center; margin: 56px 0; }
+hr::before { content: "· · ·"; letter-spacing: .6em; color: var(--muted); font-size: 22px; }
+.end { font-family: var(--sans); font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; margin-top: 56px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .wrap { font-size: 19px; padding-block: 36px 72px; }
+  h1 { font-size: 34px; } .sub { font-size: 20px; } h2 { font-size: 25px; }
+  blockquote { font-size: 22px; }
+  .tiers { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<article class="wrap">
+  <p class="kicker">Platform engineering</p>
+  <h1>Hosting vibe apps on GKE without turning the infra team into an approval queue</h1>
+  <p class="sub">I designed a self-service platform on GKE where a coding agent publishes apps on its own, and a policy, not a person reviewing PRs, decides what can ship.</p>
+  <div class="meta">Personal project · GKE, Terraform, MCP, Next.js · 9 min read</div>
+
+  <p>If you have ever asked a coding agent to “whip up a quick app,” you know the scene. Ten minutes later there is a working prototype. Then comes the question nobody wants to answer: where does this run?</p>
+
+  <p>In many companies that question has become routine. People in product, data, operations and support now build small apps with the help of agents, and the number grows every week. Somebody has to decide where they are hosted.</p>
+
+  <p>An app built with an agent is usually small and simple, but hosting it still requires infrastructure decisions: where to run it, how to expose it, how to protect it, where the database comes from. The person who built the app often does not know those answers. And every new app or config change becomes a PR for the infra team, in a process designed for production services, not for many lightweight apps.</p>
+
+  <p>This project started from one question: <strong>where do you host vibe apps in a practical way?</strong> My answer was GKE with a repeatable path, where the agent creates, updates and removes apps on its own. As a side effect, the infra team stops reviewing every PR and becomes the owner of the rules.</p>
+
+  <p>This post covers the design, the decisions, and what I would do differently.</p>
+
+  <h2>Hosting has to be the easy path</h2>
+
+  <p>For the person building the app, hosting should mean asking the agent and getting a URL back. No choosing a cluster, no configuring networking, no opening a ticket. That only works if the platform delivers a ready environment: namespace, quota, authentication, a shared database and logs.</p>
+
+  <p>This design also reduces the infra team’s workload. The most common requests (a new app from a template, an image bump, an environment variable, a shared database) always follow the same pattern. The design question became <strong>which decisions actually need a human?</strong> Whatever can become a rule stops being a review. What remains for the infra team is what needs judgment, such as a dedicated database, a larger quota or egress to the internal network.</p>
+
+  <h2>The default today: share the file and run it locally</h2>
+
+  <p>When there is no easy place to host, people improvise. The most common workaround is to send the app to a colleague, as a zip or a repo link, and let them run it on their own machine. It feels harmless, and it solves the immediate problem. It also creates a set of problems that grows with every copy.</p>
+
+  <ul>
+    <li><strong>Credentials and data end up on laptops.</strong> The app needs API keys and sometimes real data. They land in <code>.env</code> files, spreadsheet exports and database dumps on each person’s machine, with no record of who holds what.</li>
+    <li><strong>Nobody knows the app exists.</strong> There is no owner, no catalog and no list of what is in use. When the author changes teams or leaves, the app and the access it had are orphaned.</li>
+    <li><strong>No access control or audit trail.</strong> The file travels through chat or a shared drive. Nobody knows who opened it or who forwarded it.</li>
+    <li><strong>Every copy drifts.</strong> Each person runs a different version, and a fix never reaches everyone.</li>
+    <li><strong>Dependencies go unpatched.</strong> No one updates libraries or fixes vulnerabilities across scattered copies.</li>
+    <li><strong>No logs.</strong> When something goes wrong, there is nothing to investigate, and where logs do exist, reading them usually requires access most people do not have.</li>
+  </ul>
+
+  <p>None of this comes from bad intent. People do it because it is the fastest way to get an app into someone’s hands. That is why the platform has to be faster than the workaround: if deploying is as easy as sharing a file, there is no reason to share the file.</p>
+
+  <h2>Why GKE and not a PaaS or Cloud Run</h2>
+
+  <p>I considered three paths: a managed PaaS in the Heroku style, Cloud Run, and GKE. All three can host a simple app without trouble. The difference shows up when the question changes to <em>who enforces the rules</em> and <em>how this scales to many apps</em>.</p>
+
+  <ul>
+    <li><strong>Rules become part of the platform.</strong> In Kubernetes, ValidatingAdmissionPolicy, NetworkPolicy, Pod Security and ResourceQuota are native resources. They apply to any change, whether it comes from the agent, a person or a mistake. In a PaaS, the possible rules are whatever the vendor offers.</li>
+    <li><strong>Pull-based GitOps.</strong> Config Sync runs inside the cluster and reconciles from Git. The agent only needs to commit and never receives cluster credentials. If someone changes something by hand, the drift is corrected.</li>
+    <li><strong>Cheap isolation per app.</strong> Each app gets a namespace with quota, default-deny networking and restricted Pod Security. A shared Gateway serves all of them with one wildcard DNS record and authentication at the edge.</li>
+    <li><strong>Autopilot removes the boring part.</strong> No nodes to manage, native autoscaling and per-pod billing. For ephemeral apps, a Spot ComputeClass lowers the cost.</li>
+    <li><strong>An existing base.</strong> I started from an Autopilot cluster that already had Config Sync, Gateway API, Cloud Armor and NetworkPolicy via Dataplane V2. Building on top of that cost less than standing up another platform from scratch.</li>
+    <li><strong>Standard manifests.</strong> Everything is plain Kubernetes. If the environment changes, the specs and templates move with it.</li>
+  </ul>
+
+  <p>The cost is complexity. GKE demands more knowledge than Cloud Run, and for a handful of apps with no networking or isolation requirements, Cloud Run would be the simpler choice. In fact, the platform’s own portal runs on it. GKE pays off here because the complexity is hidden behind the spec: whoever creates the app never sees a manifest, and the infra team maintains templates and policies in one place.</p>
+
+  <h2>Speed without safety becomes risk</h2>
+
+  <p>If the common path has no human review, safety has to live somewhere else. Giving an agent speed is easy. All it takes is a broad credential and a prompt. The hard part is keeping that speed from turning into risk: an image from an unknown source, a privileged container, an app exposed without login, a password pasted into an environment variable.</p>
+
+  <p>The most common approach is to write a prose guide and ask a human to review every pull request. That works while volume is low. When the agent creates ten apps a day, the reviewer becomes the bottleneck and the guide becomes a suggestion.</p>
+
+  <blockquote>Rules that depend on someone remembering do not scale. Rules enforced by machines do.</blockquote>
+
+  <p>Four principles came out of that:</p>
+
+  <ul>
+    <li><strong>Policy decides.</strong> Automatic rules approve or reject. Humans only handle exceptions.</li>
+    <li><strong>The agent fills in, it does not write.</strong> It sends a spec with closed fields. Kubernetes manifests come from versioned templates.</li>
+    <li><strong>Secure by default.</strong> Isolation, authentication and limits are part of the base.</li>
+    <li><strong>Every app has a human owner.</strong> Whoever asks is the owner and answers for the app. No bot owns anything.</li>
+  </ul>
+
+  <h2>The path of a deploy</h2>
+
+  <p>The agent talks to an MCP server that exposes five tools: <code>list_templates</code>, <code>deploy</code>, <code>status</code>, <code>logs</code> and <code>destroy</code>. None of them touches the cluster directly. What they do is validate a spec and commit a directory to a Git repository.</p>
+
+<pre><code>template: web-app
+owner: dev@example.com
+image: us-central1-docker.pkg.dev/vibe-apps/registry/demo@sha256:…
+env:
+  LOG_LEVEL: info
+database: shared</code></pre>
+
+  <p>From there, Git drives everything. CI renders the manifests, runs the policies and computes a risk class. Config Sync, which runs inside the cluster, watches the main branch and reconciles state. Nobody runs <code>kubectl apply</code>.</p>
+
+  <div class="flow" role="img" aria-label="Flow: agent, MCP, spec commit, CI, merge, Config Sync, admission, app namespace">
+    <span>Agent</span><i>→</i>
+    <span class="auto">MCP validates schema</span><i>→</i>
+    <span>Spec commit</span><i>→</i>
+    <span class="auto">CI: render + policy</span><i>→</i>
+    <span class="auto">Merge by risk class</span><i>→</i>
+    <span>Config Sync</span><i>→</i>
+    <span class="auto">Admission in cluster</span><i>→</i>
+    <span>App namespace</span>
+  </div>
+  <p class="legend">Automatic controls in green.</p>
+
+  <p>A nice side effect of this design is auditability. Every change is a commit with an author, a date and a diff. To find out who created what and when, you read the history.</p>
+
+  <h2>Risk classes: who approves what</h2>
+
+  <p>The most important decision in the project was taking the judgment call away from the reviewer. A CI check looks at the spec diff and assigns a class. The class defines the path.</p>
+
+  <div class="tiers">
+    <div class="tier auto">
+      <h3>Automatic <small>nobody approves</small></h3>
+      <ul>
+        <li>New app from a template</li>
+        <li>New image version (digest)</li>
+        <li>Shared database</li>
+        <li>Destroying your own app</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <h3>App owner <small>owner approves</small></h3>
+      <ul>
+        <li>Granting access to someone else</li>
+        <li>Changing the owner</li>
+      </ul>
+    </div>
+    <div class="tier">
+      <h3>Platform <small>CODEOWNERS</small></h3>
+      <ul>
+        <li>Dedicated Cloud SQL</li>
+        <li>Quota above the default</li>
+        <li>Egress to the internal network</li>
+        <li>App without authentication</li>
+      </ul>
+    </div>
+    <div class="tier deny">
+      <h3>Forbidden <small>no exceptions</small></h3>
+      <ul>
+        <li>Login bypass</li>
+        <li>Image outside the registry</li>
+        <li><code>privileged</code> and <code>hostPath</code></li>
+        <li>Skipping CI</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>Notice that the last block does not go through approval. Anyone who wants to change a forbidden rule has to open a PR against the policy, not the app. The discussion happens where it should.</p>
+
+  <h2>Seven layers, none depends on someone watching</h2>
+
+  <p>I wanted each layer to work even if the previous one failed. If the schema lets something through, CI catches it. If CI is bypassed, the cluster rejects it.</p>
+
+  <div class="layers">
+    <div class="layer"><b>1</b><p><strong>Schema in the MCP.</strong> A typed spec with template and size as enums, an environment variable denylist, and images only by digest from our registry. The agent gets the error immediately and fixes it on its own.</p></div>
+    <div class="layer"><b>2</b><p><strong>Policy in CI.</strong> Rules run against the rendered manifest and compute the risk class.</p></div>
+    <div class="layer"><b>3</b><p><strong>Admission in the cluster.</strong> A native ValidatingAdmissionPolicy applies the same rules and holds even for changes made outside the MCP.</p></div>
+    <div class="layer"><b>4</b><p><strong>Runtime containment.</strong> ResourceQuota, default-deny NetworkPolicy and restricted Pod Security limit the damage any app can do.</p></div>
+    <div class="layer"><b>5</b><p><strong>Authentication at the edge.</strong> IAP on the shared gateway. The app does not implement login, so it cannot forget to.</p></div>
+    <div class="layer"><b>6</b><p><strong>Human identity.</strong> The MCP propagates the token of whoever asked. The owner is a real person.</p></div>
+    <div class="layer"><b>7</b><p><strong>Control after the fact.</strong> A periodic summary of created apps, exceptions and cost, with anomaly alerts and a kill switch.</p></div>
+  </div>
+
+  <p>Layer five is my favorite for what it removes. When authentication lives in the gateway, the question “does this app have login?” stops existing. The answer is always yes.</p>
+
+  <hr>
+
+  <h2>What nobody remembers to plan: the database</h2>
+
+  <p>Most apps need state. If a database becomes a ticket for another team, autonomy ends right there.</p>
+
+  <p>The default path is automatic. The app declares <code>database: shared</code> and the pipeline creates a dedicated database and user on a shared Cloud SQL instance. Credentials arrive through Secret Manager as a reference. They never pass through Git, the spec or the agent.</p>
+
+  <p>Anyone who needs more (sensitive data, high volume) asks for <code>database: dedicated</code>, which lands in the “Platform” class and requires approval. Even then a rule I keep repeating applies: <strong>approving is not executing</strong>. A human approves the PR, automation provisions.</p>
+
+  <h2>A place to look, without the power to change</h2>
+
+  <p>The agent acts through the MCP. People need a place to see what exists. I built a read-only Next.js portal that reads the same specs repository and shows the app catalog, sync and pod status, links to commits, and logs.</p>
+
+  <p>Logs deserve a special mention, because they were one of the biggest pains. To read the logs of their own app, people needed access to the logging system, which meant asking for permissions and, often, getting broader access than they needed. Many gave up. Without logs, debugging turns into guesswork or another request to the infra team, which is exactly the kind of dependency the platform is meant to remove.</p>
+
+  <p>The portal fixes this by giving each person the logs of their own apps and nothing else, with no cloud permissions to request. Two details matter here.</p> First, the portal has no write buttons: the button is the agent. Second, logs can contain sensitive data, so access is limited to the owner and the collaborators listed in the spec. The backend builds the query per app and the person never writes one. The same query powers the MCP <code>logs</code> tool, so the agent can debug within its own session.</p>
+
+  <h3>Why not Backstage?</h3>
+
+  <p>Backstage was the obvious candidate for this portal, and I decided against it, at least for now.</p>
+
+  <ul>
+    <li><strong>The scope is small.</strong> The portal needs a catalog, sync and pod status, and logs. Backstage is a full developer portal, and using it for this would be like renting a warehouse to store one box.</li>
+    <li><strong>It is another system to run.</strong> Backstage is an application you host, with plugins, a database and frequent upgrades, and it usually needs people dedicated to it. I did not want the platform to create a new thing for the infra team to maintain.</li>
+    <li><strong>The action path already exists.</strong> Its scaffolder would duplicate what the MCP does. Here the agent is the interface for creating and changing apps, so the portal stays read-only.</li>
+    <li><strong>Access control is already solved.</strong> IAP handles who gets in, and the spec defines who can see an app’s logs. Backstage would add a second permission model to keep in sync.</li>
+    <li><strong>Time to value.</strong> A small Next.js app reading a Git repository was faster to build and is easy to replace.</li>
+  </ul>
+
+  <p>I kept the door open. Each app gets a <code>catalog-info.yaml</code> in the Backstage format, generated by the pipeline. If the catalog grows beyond apps, with services, APIs and teams, adopting Backstage becomes worth the cost, and the migration is a matter of pointing its provider at the same repository.</p>
+
+  <h2>What if everyone starts deploying everything?</h2>
+
+  <p>Making deployment easy has a predictable consequence: people will deploy more. Many of them are not technical, and they will not always know when something should be published, or whether it should exist at all. Removing the friction also removes the moment where someone used to ask “is this a good idea?”</p>
+
+  <p>The platform answers part of this with limits instead of judgment:</p>
+
+  <ul>
+    <li><strong>A cap per person.</strong> Each owner can have a limited number of apps. Volume cannot grow without anyone noticing.</li>
+    <li><strong>Contained cost.</strong> Every app has a ResourceQuota, ephemeral apps run on Spot, and a periodic digest shows who is consuming what.</li>
+    <li><strong>Everything expires.</strong> Each app has an owner and a deadline. Expired apps get a warning and are then removed, so forgotten prototypes do not pile up.</li>
+    <li><strong>Private by default.</strong> Authentication lives at the edge, so nothing is born exposed. The person publishing never chooses visibility.</li>
+    <li><strong>No infrastructure choices.</strong> A non-technical user fills in closed fields from a template and never decides about networking or permissions.</li>
+  </ul>
+
+  <p>What policy cannot decide on its own is whether the content is safe to publish. Someone can build an app on top of a spreadsheet with customer data and not realize that it is sensitive. I treat this as an open problem and plan to approach it in two ways: a required data classification field in the spec, with anything above “internal” escalating to the platform class, and a short check from the agent before deploying, asking what data the app touches and who should see it.</p>
+
+  <p>Neither replaces judgment. The goal is to make the safe choice the easy one, and to make the risky choice visible to someone who can evaluate it.</p>
+
+  <h2>What I learned</h2>
+
+  <ul>
+    <li><strong>Closed fields beat free text.</strong> When the agent only fills in options from a list, half the risks disappear before they exist.</li>
+    <li><strong>Fast errors are a feature.</strong> Rejecting in the MCP with a clear message lets the agent correct itself in seconds. Finding the problem at admission would be a lost round trip.</li>
+    <li><strong>GitOps fits agents.</strong> An agent that can only commit is far easier to trust than one with cluster access.</li>
+    <li><strong>Reducing review means deciding what becomes a rule.</strong> Classifying recurring requests and automating their approval takes the infra team out of the common path. What remains for human review is small and relevant.</li>
+    <li><strong>Define the lifecycle early.</strong> Every app has an owner and an expiry. Without expiration, the platform turns into a graveyard of prototypes.</li>
+  </ul>
+
+  <h2>Next steps</h2>
+
+  <p>The design covers the essentials, but some pieces are still open: secrets through Secret Manager with External Secrets, a weekly cost digest per owner, and automated tests that try to violate every rule, to prove the policy rejects what it promises to reject.</p>
+
+  <p>If you are building something similar, my suggestion is to start with the cheapest pieces: a closed schema, a specs repository, and a policy that runs in CI. That is already enough to stop depending on someone’s memory.</p>
+
+  <div class="end">Stack: GKE Autopilot, Config Sync, Gateway API, IAP, Cloud SQL, Secret Manager, Terraform, Next.js, TypeScript.</div>
+</article>
+</body>
+</html>

@@ -1,0 +1,40 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build render package
+        working-directory: render
+        run: npm ci && npm run build
+
+      - name: Install CI deps
+        working-directory: gke-apps/ci
+        run: npm ci
+
+      # Camada 2: schema, drift, kustomize build, política, classe de risco.
+      # Falha em qualquer check = check vermelho no PR.
+      - name: Validate apps
+        working-directory: gke-apps/ci
+        env:
+          PR_BASE: origin/${{ github.base_ref || 'main' }}
+        run: npx tsx check.ts
+
+      # Classe "automatico" + check verde => merge queue / auto-merge.
+      # Classe "plataforma" => CODEOWNERS força aprovação de Platform team.

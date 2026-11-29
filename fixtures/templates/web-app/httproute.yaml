@@ -1,0 +1,14 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: app
+spec:
+  parentRefs:
+    - name: shared-gateway
+      namespace: gateway-system
+  hostnames:
+    - app.apps.example.dev  # substituído pelo patch de hostname da app
+  rules:
+    - backendRefs:
+        - name: app
+          port: 80

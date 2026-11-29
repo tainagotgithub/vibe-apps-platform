@@ -1,0 +1,9 @@
+# O namespace do gateway precisa existir — as NetPols das apps referenciam
+# ele pelo label automático kubernetes.io/metadata.name.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gateway-system
+  labels:
+    app.kubernetes.io/part-of: platform
+    vibe-apps.dev/route-access: "allowed"

@@ -1,0 +1,6 @@
+template: web-app
+owner: other@example.com
+image: us-central1-docker.pkg.dev/vibe-apps/registry/analytics-dashboard@sha256:ccc333
+size: medium
+database: shared
+ttl: 90d

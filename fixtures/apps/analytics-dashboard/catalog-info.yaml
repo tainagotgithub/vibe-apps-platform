@@ -1,0 +1,12 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: analytics-dashboard
+  description: Dashboard interno
+  annotations:
+    vibe-apps/namespace: app-analytics-dashboard
+    vibe-apps/spec-path: apps/analytics-dashboard/spec.yaml
+spec:
+  type: service
+  lifecycle: experimental
+  owner: other@example.com

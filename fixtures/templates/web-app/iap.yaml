@@ -1,0 +1,17 @@
+# IAP na borda: toda web-app exige login Google atrás do Gateway, sem a app
+# precisar saber de nada. O client OAuth é da plataforma; o Secret
+# `iap-oauth-secret` é replicado para o namespace da app pelo sync.
+apiVersion: networking.gke.io/v1
+kind: GCPBackendPolicy
+metadata:
+  name: app-iap
+spec:
+  default:
+    iap:
+      enabled: true
+      oauth2ClientSecret:
+        name: iap-oauth-secret
+  targetRef:
+    group: ""
+    kind: Service
+    name: app

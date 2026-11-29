@@ -1,0 +1,46 @@
+# Aplica as políticas apenas nos namespaces de apps — a plataforma mesma
+# (gateway-system, config-management-system etc.) fica fora do escopo.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: vibe-apps
+spec:
+  policyName: vibe-apps-registry
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        app.kubernetes.io/part-of: vibe-apps
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: vibe-apps-pod-hardening
+spec:
+  policyName: vibe-apps-pod-hardening
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        app.kubernetes.io/part-of: vibe-apps
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: vibe-apps-network
+spec:
+  policyName: vibe-apps-network
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        app.kubernetes.io/part-of: vibe-apps
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: vibe-apps-no-cluster-rbac
+spec:
+  policyName: vibe-apps-no-cluster-rbac
+  validationActions: [Deny]
+  # Cluster-scoped: sem namespaceSelector — RBAC de cluster não tem namespace.

@@ -1,0 +1,9 @@
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: apps-wildcard-cert
+  namespace: gateway-system
+spec:
+  domains:
+    - apps.example.dev
+    - "*.apps.example.dev"

@@ -1,0 +1,7 @@
+template: worker
+owner: dev@example.com
+image: us-central1-docker.pkg.dev/vibe-apps/registry/pricing-worker@sha256:bbb222
+size: small
+ttl: 14d
+env:
+  QUEUE: pricing

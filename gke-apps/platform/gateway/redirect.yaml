@@ -1,0 +1,20 @@
+# HTTP -> HTTPS: o listener :80 existe só para redirecionar.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: http-to-https
+  namespace: gateway-system
+spec:
+  parentRefs:
+    - name: shared-gateway
+      namespace: gateway-system
+      sectionName: http
+  hostnames:
+    - apps.example.dev
+    - "*.apps.example.dev"
+  rules:
+    - filters:
+        - type: RequestRedirect
+          requestRedirect:
+            scheme: https
+            statusCode: 301

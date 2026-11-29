@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Exec(python3)",
+      "Exec(npm run)",
+      "Exec(sleep)",
+      "Exec(npm install)",
+      "Exec(ls)",
+      "Exec(find)",
+      "Exec(kubectl kustomize)"
+    ]
+  }
+}
